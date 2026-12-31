@@ -357,17 +357,18 @@
 
           <!-- Generated Audio Result Card -->
           <div id="gvResultBox" class="hidden bg-main border accent-border rounded-xl p-3 space-y-2">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2">
-                <span class="w-8 h-8 rounded-lg accent-soft accent-text flex items-center justify-center"><i data-lucide="music" class="w-4 h-4"></i></span>
-                <div>
-                  <div id="gvResultTitle" class="text-xs font-bold">khunhla_voice_zephyr.wav</div>
-                  <div id="gvResultMeta" class="text-[11px] text-slate-400">24kHz Stereo • Saved to Folder</div>
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-8 h-8 rounded-lg accent-soft accent-text flex items-center justify-center shrink-0"><i data-lucide="music" class="w-4 h-4"></i></span>
+                <div class="min-w-0">
+                  <div id="gvResultTitle" class="text-xs font-bold truncate"></div>
+                  <div id="gvResultMeta" class="text-[11px] text-slate-400 truncate"></div>
                 </div>
               </div>
-              <div class="flex items-center gap-1.5">
-                <button id="gvPlayOutputBtn" type="button" class="px-3 py-1.5 rounded-lg accent-bg text-black text-xs font-bold">▶ နားထောင်</button>
-                <button id="gvDownloadOutputBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-elevated border border-subtle text-xs">WAV သိမ်း</button>
+              <div class="grid grid-cols-3 sm:flex items-center gap-1.5 shrink-0">
+                <button id="gvPlayOutputBtn" type="button" class="px-2.5 py-1.5 rounded-lg accent-bg text-black text-xs font-bold whitespace-nowrap">▶ နားထောင်</button>
+                <button id="gvDownloadOutputBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-elevated border border-subtle text-xs whitespace-nowrap">WAV သိမ်း</button>
+                <button id="gvDownloadSrtBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-elevated border border-subtle text-xs whitespace-nowrap">SRT သိမ်း</button>
               </div>
             </div>
             <div class="w-full h-1.5 bg-elevated rounded-full overflow-hidden">
@@ -404,7 +405,7 @@
           <div class="border-2 border-dashed border-white/15 rounded-2xl p-5 text-center bg-main/60 hover:border-amber-500/50 transition cursor-pointer" id="srtUploadBox">
             <i data-lucide="file-audio" class="w-8 h-8 mx-auto accent-text mb-2"></i>
             <div class="text-sm font-bold" id="srtFileName">အသံ / Video ဖိုင် ရွေးပါ</div>
-            <div class="text-[11px] text-slate-400 mt-1">MP3, WAV, M4A, MP4, MOV ဖိုင်ရွေးပါ</div>
+            <div class="text-[11px] text-slate-400 mt-1" id="srtFileMeta">MP3, WAV, M4A, MP4, MOV ဖိုင်ရွေးပါ</div>
             <input id="srtFileInput" type="file" accept="audio/*,video/*" class="hidden" />
           </div>
 
@@ -448,7 +449,7 @@
 
         <div class="lg:col-span-7 bg-surface border border-subtle rounded-2xl p-4 flex flex-col space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="text-xs font-bold">ထွက်လာသော SRT စာတန်း (တည်းဖြတ်နိုင်သည်)</div>
+            <div class="text-xs font-bold">ထွက်လာသော SRT စာတန်း <span id="srtLineCount" class="text-[11px] font-normal text-slate-400">(တည်းဖြတ်နိုင်သည်)</span></div>
             <div class="flex items-center gap-1.5">
               <button id="srtCopyBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-elevated border border-subtle text-[11px] hover:border-white/25">Copy SRT</button>
               <button id="srtDownloadBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-elevated border border-subtle text-[11px] hover:border-white/25">.SRT သိမ်း</button>
@@ -1164,7 +1165,9 @@ if(left)throw fatal||Error('Key အားလုံး အသုံးမပြ�
 
     // Zero-Key Offline Voice Sample Synthesizer (Web Audio API)
     let audioCtx = null;
-    function playVoiceSampleTone(voiceObj, speed = 1.0) {
+    let gvOut=null,gvAudio=new Audio();
+function playVoiceSampleOffline(v){const src=window.BUNDLED_VOICE_PREVIEWS?.[v.name];if(!src)return showToast('ဒီအသံ နမူနာ မပါပါ');gvAudio.pause();gvAudio=new Audio(src);gvAudio.play()}
+function playVoiceSampleTone(voiceObj, speed = 1.0) {
       try {
         const AudioContext = window.AudioContext || window.webkitAudioContext;
         if (!audioCtx) audioCtx = new AudioContext();
@@ -2426,6 +2429,8 @@ if(left)throw fatal||Error('Key အားလုံး အသုံးမပြ�
     }
 
     function renderRoom2() {
+      const cnt = document.getElementById('srtLineCount');
+      if (cnt) cnt.textContent = state.srtLines.length ? `(${state.srtLines.length} ကြောင်း • တည်းဖြတ်နိုင်သည်)` : '(တည်းဖြတ်နိုင်သည်)';
       document.getElementById('srtLinesContainer').innerHTML = state.srtLines.map((l, i) => `
         <div class="bg-main border border-subtle rounded-xl p-2.5 space-y-1">
           <div class="flex items-center justify-between text-[10px] font-mono text-slate-400">
@@ -2729,8 +2734,6 @@ const LEGACY_EMOTIONS = [
       { id: 'sarcastic', label: 'ရွဲ့စောင်း/ထေ့ငေါ့', emoji: '😏', prompt: 'sarcastic, wry, teasing amused tone with sharp dry wit' }
     ];
 const VOICE_INTENSITIES = ['အပျော့', 'ပုံမှန်', 'အပြင်း', 'အမြင့်ဆုံး'];
-let gvOut=null,gvAudio=new Audio();
-function playVoiceSampleOffline(v){const src=window.BUNDLED_VOICE_PREVIEWS?.[v.name];if(!src)return showToast('ဒီအသံ နမူနာ မပါပါ');gvAudio.pause();gvAudio=new Audio(src);gvAudio.play()}
 const gvOpt=a=>a.map((e,i)=>`<option value="${i}">${typeof e==='string'?e:(e.emoji||'')+' '+(e.label||e.name||e.title||e.id)}</option>`).join('');
 const gvSel=(id,label,a)=>`<label class="block text-xs font-bold py-1">${label}<select id="${id}" class="w-full bg-main border border-subtle rounded-xl p-2 mt-1">${gvOpt(a)}</select></label>`;
 const gvPills=document.getElementById('gvEmotionPills');gvPills.style.display='none';
@@ -2746,10 +2749,15 @@ const note=`Read the following aloud. Style: ${name(st)}. Emotion: ${name(em)}. 
 try{const clips=await KH_run(state.geminiKeys,parts.map(t=>async key=>{const r=await gvCall(['gemini-3.8-flash-tts','gemini-2.5-flash-preview-tts'],{contents:[{parts:[{text:note+t}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:voice}}}}},key),d=r.find(p=>p.inlineData)?.inlineData;if(!d)throw Error('အသံ ပြန်မရပါ');btn.textContent=`အသံထုတ်နေပါတယ် ${Math.round(++done/parts.length*100)}%`;return d}));
 const rate=+(/rate=(\d+)/.exec(clips[0].mimeType)?.[1]||24000);let pcms=clips.map(c=>{let u=Uint8Array.from(atob(c.data),x=>x.charCodeAt(0));return u[0]===82&&u[1]===73?u.slice(44):u});
 let at=0,n=0,srt='';pcms.forEach((p,i)=>{const dur=p.length/2/rate,sent=(parts[i].match(/[^။.!?\n]+[။.!?]*/g)||[parts[i]]).map(x=>x.trim()).filter(Boolean),total=sent.join('').length;sent.forEach(x=>{const d=dur*x.length/total;srt+=`${++n}\n${gvTime(at)} --> ${gvTime(at+d)}\n${x}\n\n`;at+=d})});
-const all=new Uint8Array(pcms.reduce((a,p)=>a+p.length,0));pcms.reduce((o,p)=>(all.set(p,o),o+p.length),0);gvOut={wav:gvWav(all,rate),srt};gvAudio.pause();gvAudio=new Audio(URL.createObjectURL(gvOut.wav));
+const all=new Uint8Array(pcms.reduce((a,p)=>a+p.length,0));pcms.reduce((o,p)=>(all.set(p,o),o+p.length),0);const wavBlob=gvWav(all,rate),fileBase=`khunhla_${voice.toLowerCase()}_${Date.now()}`;gvOut={wav:wavBlob,srt,base:fileBase,voice,rate,duration:at,lines:n};gvAudio.pause();gvAudio=new Audio(URL.createObjectURL(gvOut.wav));
+const durSec=Math.max(0,Math.round(Number.isFinite(at)?at:0)),durTxt=`${Math.floor(durSec/60)}:${String(durSec%60).padStart(2,'0')}`;
+document.getElementById('gvResultTitle').textContent=`${fileBase}.wav`;
+document.getElementById('gvResultMeta').textContent=`${voice} • ${(rate/1000).toFixed(0)}kHz • ${durTxt} • ${Math.max(1,Math.round(wavBlob.size/1024))} KB • SRT ${n} ကြောင်း`;
 document.getElementById('gvPlayOutputBtn').closest('.hidden')?.classList.remove('hidden');showToast('✓ အသံရပါပြီ')}catch(err){showToast('မအောင်မြင်ပါ: '+err.message)}btn.disabled=false;btn.innerHTML=old});
 document.getElementById('gvPlayOutputBtn').addEventListener('click',()=>{if(!gvOut)return showToast('အသံ အရင်ထုတ်ပါ');gvAudio.paused?gvAudio.play():gvAudio.pause()});
-document.getElementById('gvDownloadOutputBtn').addEventListener('click',()=>{if(!gvOut)return showToast('အသံ အရင်ထုတ်ပါ');const base='khunhla-'+Date.now();[[gvOut.wav,'.wav'],[new Blob([gvOut.srt],{type:'text/plain'}),'.srt']].forEach(([b,x],i)=>setTimeout(()=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=base+x;a.click()},i*600))});
+const gvSaveBlob=(blob,filename)=>{const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000)};
+document.getElementById('gvDownloadOutputBtn').addEventListener('click',()=>{if(!gvOut)return showToast('အသံ အရင်ထုတ်ပါ');gvSaveBlob(gvOut.wav,`${gvOut.base||'khunhla-'+Date.now()}.wav`);showToast('✓ WAV ဒေါင်းလုဒ် စတင်ပါပြီ')});
+document.getElementById('gvDownloadSrtBtn').addEventListener('click',()=>{if(!gvOut)return showToast('အသံ အရင်ထုတ်ပါ');gvSaveBlob(new Blob([gvOut.srt],{type:'text/plain;charset=utf-8'}),`${gvOut.base||'khunhla-'+Date.now()}.srt`);showToast('✓ SRT ဒေါင်းလုဒ် စတင်ပါပြီ')});
 document.getElementById('gvPolish').addEventListener('click',async()=>{const box=document.getElementById('gvScriptInput'),t=box.value.trim();if(!t)return showToast('စာ အရင်ရိုက်ပါ');showToast('Script စီနေပါတယ်...');const em=gvVal('gvEmo',LEGACY_EMOTIONS);
 try{const[out]=await KH_run(state.geminiKeys,[async key=>(await gvCall(['gemini-3.5-flash-lite','gemini-3.8-flash'],{contents:[{parts:[{text:`Rewrite this script for voice-over in the same language, ${em.label||em} mood. Keep every fact. Short natural sentences. Return only the script.\n\n${t}`}]}]},key)).map(p=>p.text||'').join('').trim()]);if(out){box.value=out;updateGvCharCount();showToast('✓ စီပြီးပါပြီ')}}catch(err){showToast('မအောင်မြင်ပါ: '+err.message)}});
 document.getElementById('gvSendToStudioBtn').addEventListener('click', () => {
@@ -2766,7 +2774,13 @@ document.getElementById('gvSendToStudioBtn').addEventListener('click', () => {
       // Room 2 Events
       document.getElementById('srtUploadBox').addEventListener('click', () => document.getElementById('srtFileInput').click());
       document.getElementById('srtFileInput').addEventListener('change', e => {
-        if (e.target.files[0]) document.getElementById('srtFileName').textContent = e.target.files[0].name;
+        const f = e.target.files[0];
+        if (f) {
+          document.getElementById('srtFileName').textContent = f.name;
+          const mb = (f.size / (1024 * 1024)).toFixed(f.size >= 10 * 1024 * 1024 ? 1 : 2);
+          const meta = document.getElementById('srtFileMeta');
+          if (meta) meta.textContent = `${mb} MB • ဖိုင်ရွေးပြီးပါပြီ (ပြန်ရွေးရန် နှိပ်ပါ)`;
+        }
       });
       const khWav=(d,rate)=>{const h=new DataView(new ArrayBuffer(44+d.length*2)),w=(o,t)=>[...t].forEach((c,i)=>h.setUint8(o+i,c.charCodeAt(0)));w(0,'RIFF');h.setUint32(4,36+d.length*2,true);w(8,'WAVEfmt ');h.setUint32(16,16,true);h.setUint16(20,1,true);h.setUint16(22,1,true);h.setUint32(24,rate,true);h.setUint32(28,rate*2,true);h.setUint16(32,2,true);h.setUint16(34,16,true);w(36,'data');h.setUint32(40,d.length*2,true);for(let i=0;i<d.length;i++)h.setInt16(44+i*2,Math.max(-1,Math.min(1,d[i]))*32767,true);return new Blob([h],{type:'audio/wav'})};
 const khT=t=>new Date(Math.round(t*1000)).toISOString().slice(11,23).replace('.',',');
