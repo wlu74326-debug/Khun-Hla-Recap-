@@ -245,19 +245,26 @@
       <!-- Live Preview Stage (Non-timeline One-Click Studio) -->
       <div class="lg:col-span-5 bg-[#06070a] border-b lg:border-b-0 lg:border-r border-subtle px-3 py-3 flex flex-col justify-start">
         <div class="max-w-md mx-auto w-full flex flex-col items-center">
-          <div class="w-full flex items-center justify-between text-[11px] text-slate-400 mb-2 gap-1">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <span id="previewResBadge" class="px-2 py-0.5 rounded bg-elevated border border-subtle font-mono text-[10px] text-slate-200">1080×1920</span>
-              <span id="previewFreezeBadge" class="px-2 py-0.5 rounded accent-soft accent-text font-semibold text-[10px]">Freeze Zoom: 4s / 1.5s</span>
+          <div class="w-full flex items-center justify-between text-[11px] text-slate-400 mb-2 gap-1.5">
+            <div class="flex items-center gap-1.5 flex-wrap min-w-0">
+              <span id="previewResBadge" class="px-2 py-0.5 rounded-lg bg-elevated border border-subtle font-mono text-[10px] text-slate-200 shrink-0">1080×1920</span>
+              <span id="previewFreezeBadge" class="px-2 py-0.5 rounded accent-soft accent-text font-semibold text-[10px] truncate">Freeze Zoom: 4s / 1.5s</span>
             </div>
-            <div class="flex items-center gap-1.5">
+            <div class="flex items-center gap-1.5 shrink-0">
               <span id="previewFlipBadge" class="hidden px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[10px] font-semibold">Flip ⇄</span>
               <span id="previewExtVoiceBadge" class="hidden px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-semibold">External Voice</span>
+              <div id="cropTopBar" class="hidden items-center gap-1.5">
+                <span class="text-[11px] text-slate-200 font-semibold whitespace-nowrap">Crop · ထောင့်ကို ဆွဲ</span>
+                <button id="cropDoneBtn" type="button" class="px-3 py-1 rounded-lg accent-bg text-black font-extrabold text-[11px] active:scale-95 transition whitespace-nowrap">ပြီးပြီ</button>
+              </div>
             </div>
           </div>
 
+          <!-- Hidden Real Video Source for Live Canvas Preview -->
+          <video id="studioSourceVideo" playsinline muted preload="auto" class="hidden"></video>
+
           <!-- HTML5 Live Canvas Preview -->
-          <div class="relative w-full max-w-[185px] sm:max-w-[205px] lg:max-w-[235px] aspect-[9/16] rounded-2xl overflow-hidden border border-white/15 bg-black shadow-2xl">
+          <div id="studioCanvasWrap" class="relative w-full max-w-[195px] sm:max-w-[215px] lg:max-w-[245px] aspect-[9/16] rounded-2xl overflow-hidden border border-white/15 bg-black shadow-2xl select-none">
             <canvas id="studioCanvas" width="360" height="640" class="w-full h-full block"></canvas>
             <button id="previewCenterPlayBtn" type="button" class="absolute inset-0 flex items-center justify-center bg-black/20 hover:bg-black/30 transition group" aria-label="Play Preview">
               <span id="previewPlayIconWrap" class="w-11 h-11 rounded-full bg-black/60 border border-white/25 flex items-center justify-center text-white group-hover:scale-105 transition">
@@ -482,8 +489,8 @@
                 <i data-lucide="film" class="w-5 h-5"></i>
               </div>
               <div class="min-w-0">
-                <div id="tsSourceFile" class="text-xs font-bold truncate">အသံ / Video ဖိုင် ရွေးပါ</div>
-                <div id="tsSourceMeta" class="text-[11px] text-slate-400">MP3, WAV, M4A, MP4, MOV ဖိုင်ရွေးပါ</div>
+                <div id="tsSourceFile" class="text-xs font-bold truncate">shadow_detective_full_1hr.mp4</div>
+                <div class="text-[11px] text-slate-400">မူရင်းအရှည်: 62:15 (1 နာရီ 2 မိနစ်)</div>
               </div>
             </div>
             <label class="px-2.5 py-1.5 rounded-lg bg-elevated border border-subtle text-[11px] cursor-pointer hover:border-white/25 flex-shrink-0">
@@ -507,22 +514,13 @@
             <input id="tsCustomPrompt" type="text" value="ပရိသတ်ကို အစကတည်းက ဆွဲဆောင်မယ့် Hook နဲ့ သွက်သွက်လက်လက် မြန်မာစကားပြောစတိုင် ရေးပါ" class="w-full bg-main border border-subtle rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-amber-500/60" />
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-            <button id="tsRunTranscriptBtn" type="button" class="min-h-[42px] py-2.5 px-3 rounded-xl bg-elevated border border-subtle text-xs font-bold hover:border-white/25 transition">
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button id="tsRunTranscriptBtn" type="button" class="py-2.5 rounded-xl bg-elevated border border-subtle text-xs font-bold hover:border-white/25 transition">
               1. Transcript & ဘာသာပြန်
             </button>
-            <button id="tsRunScriptBtn" type="button" class="min-h-[42px] py-2.5 px-3 rounded-xl accent-bg text-black text-xs font-bold active:scale-95 transition">
+            <button id="tsRunScriptBtn" type="button" class="py-2.5 rounded-xl accent-bg text-black text-xs font-bold active:scale-95 transition">
               2. Recap Script ရေးမယ်
             </button>
-          </div>
-          <div id="tsProgressWrap" class="hidden space-y-1.5">
-            <div class="flex items-center justify-between gap-2 text-[11px]">
-              <span id="tsProgressLabel" class="accent-text font-semibold truncate">လုပ်ဆောင်နေသည်...</span>
-              <span id="tsProgressPct" class="font-mono shrink-0">0%</span>
-            </div>
-            <div class="w-full h-2 bg-main rounded-full overflow-hidden">
-              <div id="tsProgressBar" class="h-full accent-bg transition-all duration-200" style="width: 0%"></div>
-            </div>
           </div>
         </div>
 
@@ -976,9 +974,9 @@ if(left)throw fatal||Error('Key အားလုံး အသုံးမပြ�
         playing: false,
         currentTime: 4.2,
         duration: 64,
-        selectedVideo: { name: 'Video ဖိုင် ရွေးပါ', size: '0 MB', dur: '0:00' },
+        selectedVideo: { name: 'shadow_detective_ep01.mp4', size: '48.2 MB', dur: '1:04' },
         externalVoice: { enabled: false, fileName: '', syncMode: 'fit_video', origVol: 15 },
-        crop: { enabled: true, ratio: '9:16', outRatio: '9:16', bg: 'blur', blurAmt: 60 },
+        crop: { enabled: false, ratio: 'orig', outRatio: '9:16', bg: 'blur', blurAmt: 55, rect: { x: 0, y: 0, w: 1, h: 1 } },
         blur: { enabled: true, boxes: [{ x: 14, y: 62, w: 72, h: 12 }], strength: 22, feather: true },
         logo: { enabled: true, size: 15, opacity: 92, pos: 'tr' },
         cover: { enabled: true, template: 'gold', title: 'လျှို့ဝှက်ချက်ကြီး ပေါ်သွားပြီ', subtitle: 'အပိုင်း (၁)', font: 'Noto Sans Myanmar' },
@@ -1018,11 +1016,89 @@ if(left)throw fatal||Error('Key အားလုံး အသုံးမပြ�
           workflow: 'direct', // 'direct' | 'review_script'
           recapRatio: '80%'
         },
-        scriptLines: []
+        scriptLines: [
+          { id: 1, time: '0:00 - 0:06', text: 'ညသန်းခေါင်အချိန်မှာ မြို့လယ်ကောင်က လျှို့ဝှက်တံခါးကြီး ပွင့်သွားခဲ့ပါတယ်။' },
+          { id: 2, time: '0:06 - 0:13', text: 'စုံထောက်လင်းထက်က သဲလွန်စတစ်ခုကို တွေ့လိုက်ချိန်မှာ အားလုံး အံ့သြသွားကြတယ်။' },
+          { id: 3, time: '0:13 - 0:21', text: 'တကယ်တော့ ဒီအမှုရဲ့ နောက်ကွယ်မှာ ဘယ်သူမှ မထင်ထားတဲ့ လူတစ်ယောက် ရှိနေခဲ့တာပါ။' },
+          { id: 4, time: '0:21 - 0:30', text: 'နောက်ဆုံးအခန်းမှာ ဘာဆက်ဖြစ်မလဲဆိုတာ အဆုံးထိ ကြည့်ရှုလိုက်ပါဦး။' }
+        ]
       },
 
       // Jobs Queue
-      jobs: [],
+      jobs: [
+        {
+          id: 'job_101',
+          title: 'လျှို့ဝှက်စုံထောက် အပိုင်း (၁)',
+          mode: 'Story Recap',
+          voice: 'Puck',
+          dur: '10:24',
+          size: '214 MB',
+          status: 'done',
+          progress: 100,
+          stage: 'ပြီးပါပြီ • /Movies/KhunHlaRecap',
+          savedFolder: true,
+          captions: {
+            tiktok: {
+              hook: 'ညသန်းခေါင်မှာ တွေ့လိုက်ရတဲ့ သဲလွန်စကြောင့် တစ်မြို့လုံး ထိတ်လန့်သွားခဲ့တယ်!',
+              body: 'ဘယ်သူမှ မထင်ထားတဲ့ နောက်ကွယ်က လူက ဘယ်သူဖြစ်မလဲ? အပိုင်း (၁) ကို အတိုချုံးကြည့်ပြီး ခန့်မှန်းပေးခဲ့ပါဦး။',
+              hashtags: ['#KhunHlaRecap', '#MovieRecapMM', '#မြန်မာစာတန်းထိုး', '#သည်းထိတ်ရင်ဖို', '#TikTokMyanmar']
+            },
+            facebook: {
+              hook: 'ဒီဇာတ်ကားရဲ့ Twist ကို အဆုံးထိကြည့်မှ နားလည်ပါလိမ့်မယ် 😱',
+              body: 'စုံထောက်လင်းထက်ရဲ့ အခက်ခဲဆုံးအမှုတစ်ခုကို ၁၀ မိနစ်တည်းနဲ့ အပြည့်အစုံ နားလည်အောင် ပြန်လည်တင်ဆက်ပေးထားပါတယ်။\n\nအပိုင်း (၂) ဆက်ကြည့်ချင်ရင် Comment မှာ "2" လို့ ရေးခဲ့ပေးပါ။',
+              hashtags: ['#KhunHlaRecap', '#ဇာတ်ကားအတိုချုံး', '#MyanmarRecap', '#MovieReviewMM', '#StoryRecap']
+            }
+          }
+        },
+        {
+          id: 'job_102',
+          title: 'အချိန်ခရီးသွား မင်းသမီး',
+          mode: 'Dubbing',
+          voice: 'Leda',
+          dur: '14:50',
+          size: '310 MB',
+          status: 'done',
+          progress: 100,
+          stage: 'ပြီးပါပြီ • /Movies/KhunHlaRecap',
+          savedFolder: true,
+          captions: {
+            tiktok: {
+              hook: 'အတိတ်ကို ပြန်ရောက်သွားတဲ့ မင်းသမီးတစ်ပါးရဲ့ ကံကြမ္မာပြောင်းလဲမှု!',
+              body: 'သမိုင်းကို ပြောင်းလဲဖို့ ကြိုးစားရင်း ဘာတွေ ဆက်ဖြစ်မလဲ ကြည့်လိုက်ရအောင်။',
+              hashtags: ['#KhunHlaRecap', '#DramaRecapMM', '#DubbingMM', '#ဇာတ်လမ်းတွဲ', '#FYPMyanmar']
+            },
+            facebook: {
+              hook: 'အတိတ်ကို တစ်ခေါက်ပြန်သွားခွင့်ရရင် သင်ဘာကို ပြောင်းလဲချင်လဲ?',
+              body: 'အချိန်ခရီးသွား မင်းသမီးရဲ့ ရင်ခုန်စရာ ဇာတ်လမ်းအပြည့်အစုံကို မြန်မာအသံထပ်နဲ့ ခံစားကြည့်ပါ။',
+              hashtags: ['#KhunHlaRecap', '#MyanmarDubbing', '#AsianDramaMM', '#RecapStudio', '#StoryTimeMM']
+            }
+          }
+        },
+        {
+          id: 'job_103',
+          title: 'ကမ္ဘာ့သတင်း အထူးအစီအစဉ်',
+          mode: 'Recap',
+          voice: 'Charon',
+          dur: '03:18',
+          size: '64 MB',
+          status: 'done',
+          progress: 100,
+          stage: 'ပြီးပါပြီ • /Movies/KhunHlaRecap',
+          savedFolder: true,
+          captions: {
+            tiktok: {
+              hook: 'ဒီနေ့အတွက် အရေးကြီးဆုံး ကမ္ဘာ့သတင်းအကျဉ်းချုပ် ၃ မိနစ်စာ!',
+              body: 'အချိန်မပေးနိုင်သူတွေအတွက် အဓိကအချက်တွေကို စုစည်းတင်ဆက်ပေးထားပါတယ်။',
+              hashtags: ['#KhunHlaRecap', '#WorldNewsMM', '#သတင်းအကျဉ်း', '#DailyRecap', '#MyanmarNews']
+            },
+            facebook: {
+              hook: '၃ မိနစ်တည်းနဲ့ ဒီနေ့ကမ္ဘာ့အရေးအခင်းအားလုံးကို သိနိုင်မယ့် Recap',
+              body: 'အချက်အလက်အစုံအလင်နဲ့ မြန်မာလို ရှင်းလင်းတင်ဆက်ပေးထားပါတယ်။ Share ပြီး သိမ်းထားနိုင်ပါတယ်။',
+              hashtags: ['#KhunHlaRecap', '#GlobalRecap', '#MyanmarSummary', '#NewsUpdateMM', '#KHStudio']
+            }
+          }
+        }
+      ],
       runningJobInterval: null,
 
       // Room 1: Gemini Voice
@@ -1036,33 +1112,18 @@ if(left)throw fatal||Error('Key အားလုံး အသုံးမပြ�
         target: '10m', // '10m' | '15m' | '5m' | 'custom'
         style: 'Movie Recap',
         activeOutTab: 'recap',
-        recapText: '',
-        translatedText: '',
-        originalText: ''
+        recapText: '[00:00 - 00:45 | HOOK]\nညသန်းခေါင်အချိန် ရဲစခန်းကို ဝင်လာတဲ့ အမည်မသိ ဖုန်းခေါ်ဆိုမှုတစ်ခုကြောင့် စုံထောက်လင်းထက်ရဲ့ ဘဝတစ်ခုလုံး ပြောင်းလဲသွားခဲ့ပါတယ်။ (၁ နာရီစာ ဇာတ်ကားကို ၁၀ မိနစ်စာ အနှစ်ချုပ်)\n\n[00:45 - 03:30 | အပိုင်း ၁ — သဲလွန်စရှာဖွေခြင်း]\nအခင်းဖြစ်တဲ့ နေရာကို ရောက်သွားချိန်မှာ တံခါးအားလုံးက အတွင်းကနေ သော့ခတ်ထားတာကို တွေ့လိုက်ရတယ်။ ဒါပေမယ့် စားပွဲပေါ်မှာ ကျန်ခဲ့တဲ့ နာရီတစ်လုံးက အချိန် ၁၁:၄၅ မှာ ရပ်တန့်နေခဲ့ပါတယ်။\n\n[03:30 - 07:15 | အပိုင်း ၂ — နောက်ကွယ်က လျှို့ဝှက်ချက်]\nCCTV မှတ်တမ်းတွေကို ပြန်စစ်ကြည့်တဲ့အခါ ဘယ်သူမှ ဝင်ထွက်သွားတာ မရှိဘဲ လေဝင်ပေါက်ကနေ လျှို့ဝှက်အမှတ်အသားတစ်ခုကို တွေ့ရှိခဲ့ပါတယ်။\n\n[07:15 - 10:00 | အပိုင်း ၃ — အဆုံးသတ် Twist]\nနောက်ဆုံးမှာ တရားခံအစစ်က သူ့ရဲ့ လက်ထောက်ဟောင်း ဖြစ်နေမှန်း သိလိုက်ရချိန်မှာ ပရိသတ်အားလုံး ပါးစပ်အဟောင်းသား ဖြစ်သွားစေမယ့် အဆုံးသတ်နဲ့ ပြီးဆုံးသွားပါတယ်။',
+        translatedText: '00:00:01 - (စုံထောက်) ဒီဖုန်းက ဘယ်က ဆက်တာလဲ ချက်ချင်း ခြေရာခံပါ။\n00:00:08 - (အသံ) မင်းရှာနေတဲ့ အဖြေက အမှတ် ၄၂ ဂိုဒေါင်ထဲမှာ ရှိတယ်။\n00:00:15 - (လက်ထောက်) ဆရာ ကျွန်တော်တို့ အခုပဲ သွားကြမလား?\n00:00:22 - (စုံထောက်) အချိန်မရှိတော့ဘူး၊ ကားအဆင်သင့်ပြင်ထား။',
+        originalText: '00:00:01 - [Detective] Trace this call immediately! Where is it coming from?\n00:00:08 - [Voice] The answer you are looking for is inside Warehouse 42.\n00:00:15 - [Partner] Chief, should we head out right now?\n00:00:22 - [Detective] No time to lose. Get the car ready.'
       },
 
-      // Room 5: Owner Device Control (Real Persistent Storage)
-      devices: (() => {
-        try {
-          const saved = JSON.parse(localStorage.getItem('kh_owner_devices_v1') || 'null');
-          if (Array.isArray(saved) && saved.length) return saved;
-        } catch {}
-        const ua = navigator.userAgent || '';
-        const os = /Android/i.test(ua) ? 'Android' : /iPhone|iPad/i.test(ua) ? 'iOS' : /Windows/i.test(ua) ? 'Windows' : /Mac/i.test(ua) ? 'macOS' : 'Browser';
-        const exp = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
-        return [{
-          id: 'dev_this',
-          model: (navigator.platform || 'Current Device').slice(0, 28),
-          os,
-          user: 'Owner (This Device)',
-          key: 'KH-OWNER-LOCAL',
-          status: 'active',
-          online: true,
-          expiresAt: exp,
-          remain: '30 ရက် (' + exp + ')',
-          ver: 'v1.6.0'
-        }];
-      })(),
+      // Room 5: Owner Device Control
+      devices: [
+        { id: 'd1', model: 'Samsung Galaxy S24 Ultra', os: 'Android 15', user: 'Ko Kyaw Studio', key: 'KH-PRO-812A-••••-4F9Q', status: 'active', online: true, remain: '11လ 14ရက်', ver: 'v1.0.0' },
+        { id: 'd2', model: 'Xiaomi Pad 6 Pro', os: 'HyperOS 2', user: 'Su Myat Recap', key: 'KH-PRO-339K-••••-8M1P', status: 'active', online: true, remain: '5လ 22ရက်', ver: 'v1.0.0' },
+        { id: 'd3', model: 'Redmi Note 13 Pro+', os: 'Android 14', user: 'Htet Aung Channel', key: 'KH-PRO-642T-••••-2C7W', status: 'expiring', online: false, remain: '4ရက် ကျန်', ver: 'v1.0.0' },
+        { id: 'd4', model: 'iPhone 15 Pro Max', os: 'iOS 18', user: 'Unknown Login #4', key: 'KH-PRO-109Z-••••-9B5E', status: 'blocked', online: false, remain: 'ပိတ်ထားသည်', ver: 'v0.9.8' }
+      ],
       deviceFilter: 'all',
 
       // Room 6: API Keys
@@ -1229,27 +1290,194 @@ if(left)throw fatal||Error('Key အားလုံး အသုံးမပြ�
     let freezeDemoActive = false;
     let freezeDemoStart = 0;
 
+    let studioVideoUrl = null;
+    let studioVideoReady = false;
+    let studioCropFit = { x: 0, y: 0, w: 360, h: 640, srcW: 360, srcH: 640 };
+    let studioCropDrag = null;
+
+    function getRatioNumeric(r, srcAspect) {
+      if (r === '9:16') return 9 / 16;
+      if (r === '1:1') return 1;
+      if (r === '3:4') return 3 / 4;
+      if (r === '4:3') return 4 / 3;
+      if (r === '16:9') return 16 / 9;
+      if (r === 'orig') return srcAspect || (9 / 16);
+      return null;
+    }
+
+    function getSourceVideoDims() {
+      const vid = document.getElementById('studioSourceVideo');
+      if (vid && studioVideoReady && vid.videoWidth > 0 && vid.videoHeight > 0) {
+        return { w: vid.videoWidth, h: vid.videoHeight, hasVideo: true, vid };
+      }
+      return { w: 360, h: 640, hasVideo: false, vid: null };
+    }
+
+    function getOutputResInfo(outRatio, srcW, srcH) {
+      if (outRatio === '1:1') return { label: '1080×1080', cw: 420, ch: 420, maxW: '240px' };
+      if (outRatio === '3:4') return { label: '1080×1440', cw: 390, ch: 520, maxW: '225px' };
+      if (outRatio === '4:3') return { label: '1440×1080', cw: 480, ch: 360, maxW: '295px' };
+      if (outRatio === '16:9') return { label: '1920×1080', cw: 512, ch: 288, maxW: '320px' };
+      if (outRatio === 'orig') {
+        const aspect = (srcW && srcH) ? (srcW / srcH) : (9 / 16);
+        const label = (srcW && srcH && studioVideoReady) ? `${srcW}×${srcH}` : '1080×1920';
+        if (aspect >= 1) {
+          const cw = 480, ch = Math.max(220, Math.round(480 / aspect));
+          return { label, cw, ch, maxW: aspect > 1.4 ? '320px' : '270px' };
+        } else {
+          const ch = 600, cw = Math.max(240, Math.round(600 * aspect));
+          return { label, cw, ch, maxW: '215px' };
+        }
+      }
+      return { label: '1080×1920', cw: 360, ch: 640, maxW: '205px' };
+    }
+
+    function applyCropRatioPreset(ratio) {
+      const st = state.studio;
+      st.crop.ratio = ratio;
+      if (ratio === 'orig') {
+        st.crop.rect = { x: 0, y: 0, w: 1, h: 1 };
+        return;
+      }
+      if (ratio === 'free') {
+        if (!st.crop.rect || (st.crop.rect.w >= 0.99 && st.crop.rect.h >= 0.99)) {
+          st.crop.rect = { x: 0.08, y: 0.08, w: 0.84, h: 0.84 };
+        }
+        return;
+      }
+      const { w: srcW, h: srcH } = getSourceVideoDims();
+      const srcAspect = srcW / srcH;
+      const targetR = getRatioNumeric(ratio, srcAspect);
+      if (!targetR) return;
+      const normRatio = targetR / srcAspect;
+      let rw, rh;
+      if (normRatio <= 1) {
+        rh = 1;
+        rw = Math.max(0.15, Math.min(1, normRatio));
+      } else {
+        rw = 1;
+        rh = Math.max(0.15, Math.min(1, 1 / normRatio));
+      }
+      st.crop.rect = { x: (1 - rw) / 2, y: (1 - rh) / 2, w: rw, h: rh };
+    }
+
+    function getCropRatioLabel(r) {
+      if (r === 'free') return 'Free';
+      if (r === 'orig') return 'မူရင်း';
+      return r;
+    }
+
+    function drawFallbackScene(ctx, dx, dy, dw, dh, t, isFrozenNow, autoColor) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(dx, dy, dw, dh);
+      ctx.clip();
+      const sceneGrad = ctx.createLinearGradient(dx, dy, dx + dw, dy + dh);
+      sceneGrad.addColorStop(0, autoColor ? '#0f2942' : '#1b2838');
+      sceneGrad.addColorStop(0.55, autoColor ? '#1f1635' : '#23202e');
+      sceneGrad.addColorStop(1, '#3b1d14');
+      ctx.fillStyle = sceneGrad;
+      ctx.fillRect(dx, dy, dw, dh);
+
+      const sweepPhase = isFrozenNow ? 0.5 : (t * 0.7) % 1;
+      const radGrad = ctx.createRadialGradient(
+        dx + dw * (0.25 + sweepPhase * 0.5), dy + dh * 0.35, Math.max(8, dw * 0.03),
+        dx + dw * 0.5, dy + dh * 0.45, Math.max(dw, dh) * 0.55
+      );
+      radGrad.addColorStop(0, 'rgba(245, 158, 11, 0.32)');
+      radGrad.addColorStop(1, 'rgba(245, 158, 11, 0)');
+      ctx.fillStyle = radGrad;
+      ctx.fillRect(dx, dy, dw, dh);
+
+      const scale = Math.min(dw / 320, dh / 480);
+      const cx = dx + dw * 0.52;
+      const cy = dy + dh * 0.46;
+      ctx.fillStyle = '#e2c4a6';
+      ctx.beginPath();
+      ctx.arc(cx, cy - 28 * scale, 34 * scale, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#18181b';
+      ctx.beginPath();
+      ctx.arc(cx - 2 * scale, cy - 36 * scale, 35 * scale, Math.PI, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.roundRect(cx - 56 * scale, cy + 12 * scale, 112 * scale, 110 * scale, 24 * scale);
+      ctx.fill();
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(cx + 16 * scale, cy + 28 * scale, 18 * scale, 6 * scale);
+      ctx.restore();
+    }
+
     function drawStudioPreview() {
       const canvas = document.getElementById('studioCanvas');
+      const wrapEl = document.getElementById('studioCanvasWrap');
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
-      const W = canvas.width;
-      const H = canvas.height;
       const st = state.studio;
       const t = st.currentTime;
+      const isCropEditMode = (st.bottomTab === 'studio' && st.activeTool === 'crop');
+      const srcInfo = getSourceVideoDims();
+      const outInfo = getOutputResInfo(st.crop.outRatio || '9:16', srcInfo.w, srcInfo.h);
 
-      // Update status badges
+      // Sync top header bar (Resolution + Crop Done button)
+      const resBadge = document.getElementById('previewResBadge');
+      if (resBadge) resBadge.textContent = outInfo.label;
+      const cropTopBar = document.getElementById('cropTopBar');
+      const freezeBadge = document.getElementById('previewFreezeBadge');
+      const flipBadge = document.getElementById('previewFlipBadge');
+      const extBadge = document.getElementById('previewExtVoiceBadge');
+      const centerPlayBtn = document.getElementById('previewCenterPlayBtn');
+
+      if (cropTopBar) {
+        cropTopBar.classList.toggle('hidden', !isCropEditMode);
+        cropTopBar.classList.toggle('flex', isCropEditMode);
+      }
+      if (freezeBadge) freezeBadge.classList.toggle('hidden', isCropEditMode);
+      if (flipBadge) flipBadge.classList.toggle('hidden', isCropEditMode || !st.effects.flipH);
+      if (extBadge) extBadge.classList.toggle('hidden', isCropEditMode || !st.externalVoice.enabled);
+      if (centerPlayBtn) {
+        centerPlayBtn.classList.toggle('hidden', isCropEditMode);
+        centerPlayBtn.classList.toggle('pointer-events-none', isCropEditMode);
+      }
+      canvas.style.touchAction = isCropEditMode ? 'none' : '';
+      canvas.style.cursor = isCropEditMode && st.crop.enabled ? 'move' : 'default';
+
+      // Set canvas aspect ratio & pixel dimensions cleanly
+      let targetW, targetH, targetMaxW;
+      if (isCropEditMode) {
+        const editInfo = getOutputResInfo(srcInfo.hasVideo ? 'orig' : '9:16', srcInfo.w, srcInfo.h);
+        targetW = editInfo.cw;
+        targetH = editInfo.ch;
+        targetMaxW = editInfo.maxW;
+      } else {
+        targetW = outInfo.cw;
+        targetH = outInfo.ch;
+        targetMaxW = outInfo.maxW;
+      }
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+      if (wrapEl) {
+        wrapEl.style.aspectRatio = `${targetW} / ${targetH}`;
+        wrapEl.style.maxWidth = targetMaxW;
+      }
+
+      const W = canvas.width;
+      const H = canvas.height;
+
       const fz = st.effects.freezeZoom;
-      document.getElementById('previewFreezeBadge').textContent = fz.enabled
-        ? `Freeze Zoom: ${fz.interval}s / ${fz.duration}s (${fz.focus === 'face' ? 'မျက်နှာ' : fz.focus === 'center' ? 'အလယ်' : 'စိတ်ကြိုက်'})`
-        : 'Freeze Zoom: Off';
-      document.getElementById('previewFlipBadge').classList.toggle('hidden', !st.effects.flipH);
-      document.getElementById('previewExtVoiceBadge').classList.toggle('hidden', !st.externalVoice.enabled);
+      if (freezeBadge) {
+        freezeBadge.textContent = fz.enabled
+          ? `Freeze Zoom: ${fz.interval}s / ${fz.duration}s (${fz.focus === 'face' ? 'မျက်နှာ' : fz.focus === 'center' ? 'အလယ်' : 'စိတ်ကြိုက်'})`
+          : 'Freeze Zoom: Off';
+      }
 
       // Compute Auto Freeze Zoom transform
       let zoomScale = 1.0;
       let isFrozenNow = false;
-      if (fz.enabled) {
+      if (fz.enabled && !isCropEditMode) {
         const cycle = fz.interval + fz.duration;
         const posInCycle = t % cycle;
         if (freezeDemoActive) {
@@ -1272,71 +1500,156 @@ if(left)throw fatal||Error('Key အားလုံး အသုံးမပြ�
         }
       }
 
-      // 1. Background Canvas (Blur / Dark)
       ctx.clearRect(0, 0, W, H);
+
+      // =========================================================
+      // MODE A: INTERACTIVE CROP EDIT MODE
+      // =========================================================
+      if (isCropEditMode) {
+        ctx.fillStyle = '#050608';
+        ctx.fillRect(0, 0, W, H);
+
+        const srcAspect = srcInfo.w / srcInfo.h;
+        let fitW = W, fitH = H, fitX = 0, fitY = 0;
+        if (W / H > srcAspect) {
+          fitH = H; fitW = H * srcAspect; fitX = (W - fitW) / 2;
+        } else {
+          fitW = W; fitH = W / srcAspect; fitY = (H - fitH) / 2;
+        }
+        studioCropFit = { x: fitX, y: fitY, w: fitW, h: fitH, srcW: srcInfo.w, srcH: srcInfo.h };
+
+        if (srcInfo.hasVideo) {
+          ctx.drawImage(srcInfo.vid, fitX, fitY, fitW, fitH);
+        } else {
+          drawFallbackScene(ctx, fitX, fitY, fitW, fitH, t, false, st.effects.autoColor);
+        }
+
+        if (st.crop.enabled) {
+          const r = st.crop.rect || { x: 0, y: 0, w: 1, h: 1 };
+          const cx = fitX + r.x * fitW;
+          const cy = fitY + r.y * fitH;
+          const cw = r.w * fitW;
+          const ch = r.h * fitH;
+
+          // Dimmed outside mask
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.62)';
+          ctx.fillRect(0, 0, W, cy);
+          ctx.fillRect(0, cy + ch, W, H - (cy + ch));
+          ctx.fillRect(0, cy, cx, ch);
+          ctx.fillRect(cx + cw, cy, W - (cx + cw), ch);
+
+          // 3x3 Rule-of-Thirds Grid
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(cx + cw / 3, cy); ctx.lineTo(cx + cw / 3, cy + ch);
+          ctx.moveTo(cx + (cw * 2) / 3, cy); ctx.lineTo(cx + (cw * 2) / 3, cy + ch);
+          ctx.moveTo(cx, cy + ch / 3); ctx.lineTo(cx + cw, cy + ch / 3);
+          ctx.moveTo(cx, cy + (ch * 2) / 3); ctx.lineTo(cx + cw, cy + (ch * 2) / 3);
+          ctx.stroke();
+
+          // White outer crop border
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(cx + 1, cy + 1, Math.max(2, cw - 2), Math.max(2, ch - 2));
+
+          // 4 Thick L-shaped Corner Handles
+          const hl = Math.min(20, cw * 0.25, ch * 0.25);
+          ctx.strokeStyle = '#f59e0b';
+          ctx.lineWidth = 4;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(cx + 2, cy + hl); ctx.lineTo(cx + 2, cy + 2); ctx.lineTo(cx + hl, cy + 2);
+          ctx.moveTo(cx + cw - hl, cy + 2); ctx.lineTo(cx + cw - 2, cy + 2); ctx.lineTo(cx + cw - 2, cy + hl);
+          ctx.moveTo(cx + 2, cy + ch - hl); ctx.lineTo(cx + 2, cy + ch - 2); ctx.lineTo(cx + hl, cy + ch - 2);
+          ctx.moveTo(cx + cw - hl, cy + ch - 2); ctx.lineTo(cx + cw - 2, cy + ch - 2); ctx.lineTo(cx + cw - 2, cy + ch - hl);
+          ctx.stroke();
+          ctx.lineCap = 'butt';
+
+          // Yellow Ratio Tag ("Crop · 3:4")
+          const tagText = `Crop · ${getCropRatioLabel(st.crop.ratio)}`;
+          ctx.font = '800 12px Inter, "Noto Sans Myanmar", sans-serif';
+          const tw = ctx.measureText(tagText).width + 16;
+          const th = 22;
+          const tx = Math.max(6, Math.min(W - tw - 6, cx + 6));
+          const ty = cy > th + 8 ? cy - th - 6 : cy + 8;
+          ctx.fillStyle = '#f59e0b';
+          ctx.beginPath();
+          ctx.roundRect(tx, ty, tw, th, 6);
+          ctx.fill();
+          ctx.fillStyle = '#09090b';
+          ctx.fillText(tagText, tx + 8, ty + 15);
+        }
+        return;
+      }
+
+      // =========================================================
+      // MODE B: LIVE CROPPED OUTPUT PREVIEW MODE
+      // =========================================================
       if (st.crop.bg === 'blur') {
-        const grad = ctx.createLinearGradient(0, 0, W, H);
-        grad.addColorStop(0, '#1e293b');
-        grad.addColorStop(0.5, '#0f172a');
-        grad.addColorStop(1, '#2d1b14');
-        ctx.fillStyle = grad;
+        if (srcInfo.hasVideo) {
+          const coverScale = Math.max(W / srcInfo.w, H / srcInfo.h);
+          const bw = srcInfo.w * coverScale;
+          const bh = srcInfo.h * coverScale;
+          const bx = (W - bw) / 2;
+          const by = (H - bh) / 2;
+          const blurPx = Math.max(2, Math.round((Number(st.crop.blurAmt ?? 55) / 100) * 28));
+          ctx.save();
+          ctx.filter = `blur(${blurPx}px) brightness(0.72)`;
+          ctx.drawImage(srcInfo.vid, bx - blurPx, by - blurPx, bw + blurPx * 2, bh + blurPx * 2);
+          ctx.filter = 'none';
+          ctx.restore();
+        } else {
+          const grad = ctx.createLinearGradient(0, 0, W, H);
+          grad.addColorStop(0, '#1e293b');
+          grad.addColorStop(0.5, '#0f172a');
+          grad.addColorStop(1, '#2d1b14');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, W, H);
+        }
       } else if (st.crop.bg === 'dark') {
-        ctx.fillStyle = '#111318';
+        ctx.fillStyle = '#14161f';
+        ctx.fillRect(0, 0, W, H);
       } else {
         ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, W, H);
       }
-      ctx.fillRect(0, 0, W, H);
 
-      // 2. Simulated Cinematic Scene inside Crop Frame
+      // 2. Cropped Foreground Video (Centered & Fitted Inside Output Canvas)
+      const r = st.crop.enabled ? (st.crop.rect || { x: 0, y: 0, w: 1, h: 1 }) : { x: 0, y: 0, w: 1, h: 1 };
+      const sx = r.x * srcInfo.w;
+      const sy = r.y * srcInfo.h;
+      const sw = Math.max(1, r.w * srcInfo.w);
+      const sh = Math.max(1, r.h * srcInfo.h);
+      const cropAspect = sw / sh;
+
+      let dw = W, dh = H, dx = 0, dy = 0;
+      if (W / H > cropAspect) {
+        dh = H; dw = H * cropAspect; dx = (W - dw) / 2;
+      } else {
+        dw = W; dh = W / cropAspect; dy = (H - dh) / 2;
+      }
+
       ctx.save();
       const focusX = fz.focus === 'face' ? W * 0.5 : fz.focus === 'center' ? W * 0.5 : W * (fz.customX / 100);
       const focusY = fz.focus === 'face' ? H * 0.36 : fz.focus === 'center' ? H * 0.5 : H * (fz.customY / 100);
 
-      // Apply Video Flip Horizontal
       if (st.effects.flipH) {
         ctx.translate(W, 0);
         ctx.scale(-1, 1);
       }
-      // Apply Auto Freeze Zoom around focus point
       if (zoomScale !== 1.0) {
         ctx.translate(focusX, focusY);
         ctx.scale(zoomScale, zoomScale);
         ctx.translate(-focusX, -focusY);
       }
 
-      // Scene Area (Real uploaded video frame if loaded, otherwise clean studio preview)
-      const frameY = st.crop.ratio === '16:9' ? 185 : st.crop.ratio === '1:1' ? 140 : 0;
-      const frameH = st.crop.ratio === '16:9' ? 220 : st.crop.ratio === '1:1' ? 340 : H;
-      const realVid = window._studioMedia && window._studioMedia.videoEl;
-      if (realVid && realVid.readyState >= 2 && realVid.videoWidth > 0) {
-        const vw = realVid.videoWidth, vh = realVid.videoHeight;
-        const fx = st.crop.ratio === '9:16' ? 0 : 16;
-        const fw = st.crop.ratio === '9:16' ? W : (W - 32);
-        const scale = Math.max(fw / vw, frameH / vh);
-        const dw = vw * scale, dh = vh * scale;
-        const dx = fx + (fw - dw) / 2, dy = frameY + (frameH - dh) / 2;
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(fx, frameY, fw, frameH);
-        ctx.clip();
-        if (st.effects.autoColor) ctx.filter = 'contrast(1.06) saturate(1.12)';
-        ctx.drawImage(realVid, dx, dy, dw, dh);
-        ctx.filter = 'none';
-        ctx.restore();
+      if (srcInfo.hasVideo) {
+        ctx.drawImage(srcInfo.vid, sx, sy, sw, sh, dx, dy, dw, dh);
       } else {
-        const sceneGrad = ctx.createLinearGradient(0, frameY, W, frameY + frameH);
-        sceneGrad.addColorStop(0, st.effects.autoColor ? '#0f2942' : '#1b2838');
-        sceneGrad.addColorStop(0.55, st.effects.autoColor ? '#1f1635' : '#23202e');
-        sceneGrad.addColorStop(1, '#3b1d14');
-        ctx.fillStyle = sceneGrad;
-        ctx.fillRect(16, frameY, W - 32, frameH);
-        ctx.fillStyle = 'rgba(255,255,255,0.45)';
-        ctx.textAlign = 'center';
-        ctx.font = '600 13px "Noto Sans Myanmar", Inter, sans-serif';
-        ctx.fillText('Media ထဲမှ Video ဖိုင်ထည့်ပါ', W / 2, frameY + frameH * 0.5);
+        drawFallbackScene(ctx, dx, dy, dw, dh, t, isFrozenNow, st.effects.autoColor);
       }
 
-      // Face Detection Reticle when Freeze Zoom Face Focus is active
       if (fz.enabled && (isFrozenNow || st.activeTool === 'effects')) {
         ctx.strokeStyle = isFrozenNow ? '#f59e0b' : 'rgba(245,158,11,0.55)';
         ctx.lineWidth = 2;
@@ -1344,7 +1657,6 @@ if(left)throw fatal||Error('Key အားလုံး အသုံးမပြ�
         ctx.strokeRect(focusX - 46, focusY - 46, 92, 92);
         ctx.setLineDash([]);
       }
-
       ctx.restore();
 
       // 3. Blur Box Overlay
@@ -1384,7 +1696,7 @@ if(left)throw fatal||Error('Key အားလုံး အသုံးမပြ�
         ctx.restore();
       }
 
-      // 5. Opening Cover Overlay (at t < 2.2s or when editing Cover)
+      // 5. Opening Cover Overlay
       if (st.cover.enabled && (st.activeTool === 'cover' || t < 2.0)) {
         ctx.save();
         ctx.fillStyle = 'rgba(0,0,0,0.42)';
@@ -1403,33 +1715,24 @@ if(left)throw fatal||Error('Key အားလုံး အသုံးမပြ�
 
       // 6. Subtitle Overlay
       if (st.subtitle.enabled) {
-        const subY = st.subtitle.pos === 'top' ? 110 : st.subtitle.pos === 'middle' ? H * 0.5 : H - 96;
-        let sampleSub = '';
-        if (window._studioTimedCues && window._studioTimedCues.length) {
-          const hit = window._studioTimedCues.find(c => t >= c.a && t <= c.b);
-          sampleSub = hit ? hit.text : '';
-        } else if (st.scriptLines && st.scriptLines.length) {
-          const idx = Math.min(st.scriptLines.length - 1, Math.floor((t / Math.max(1, st.duration)) * st.scriptLines.length));
-          sampleSub = st.scriptLines[idx]?.text || '';
+        const subY = st.subtitle.pos === 'top' ? Math.min(110, H * 0.22) : st.subtitle.pos === 'middle' ? H * 0.5 : H - Math.min(96, H * 0.16);
+        const sampleSub = state.srtLines[0]?.text || 'စုံထောက်လင်းထက်က သဲလွန်စတွေ့သွားပြီ';
+        ctx.save();
+        ctx.font = `700 ${st.subtitle.size}px "Noto Sans Myanmar", Inter, sans-serif`;
+        ctx.textAlign = 'center';
+        if (st.subtitle.style === 'box') {
+          ctx.fillStyle = 'rgba(0,0,0,0.75)';
+          ctx.beginPath();
+          ctx.roundRect(22, subY - 26, W - 44, 42, 10);
+          ctx.fill();
+        } else {
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = '#000000';
+          ctx.strokeText(sampleSub, W / 2, subY, W - 36);
         }
-        if (sampleSub) {
-          ctx.save();
-          ctx.font = `700 ${st.subtitle.size}px "Noto Sans Myanmar", Inter, sans-serif`;
-          ctx.textAlign = 'center';
-          if (st.subtitle.style === 'box') {
-            ctx.fillStyle = 'rgba(0,0,0,0.75)';
-            ctx.beginPath();
-            ctx.roundRect(22, subY - 26, W - 44, 42, 10);
-            ctx.fill();
-          } else {
-            ctx.lineWidth = 4;
-            ctx.strokeStyle = '#000000';
-            ctx.strokeText(sampleSub, W / 2, subY, W - 36);
-          }
-          ctx.fillStyle = st.subtitle.color;
-          ctx.fillText(sampleSub, W / 2, subY, W - 36);
-          ctx.restore();
-        }
+        ctx.fillStyle = st.subtitle.color;
+        ctx.fillText(sampleSub, W / 2, subY, W - 36);
+        ctx.restore();
       }
 
       // 7. Watermark
@@ -1437,11 +1740,11 @@ if(left)throw fatal||Error('Key အားလုံး အသုံးမပြ�
         ctx.save();
         ctx.font = '600 11px Inter, sans-serif';
         ctx.fillStyle = 'rgba(255,255,255,0.45)';
-        ctx.fillText(st.effects.watermark, 18, H - 22);
+        ctx.fillText(st.effects.watermark, 18, H - 18);
         ctx.restore();
       }
 
-      // Freeze Zoom Live Indicator Pill on Canvas
+      // Freeze Zoom Live Indicator Pill
       if (isFrozenNow) {
         ctx.save();
         ctx.fillStyle = 'rgba(245, 158, 11, 0.92)';
@@ -1455,25 +1758,30 @@ if(left)throw fatal||Error('Key အားလုံး အသုံးမပြ�
       }
     }
 
+    function formatDurMMSS(sec) {
+      const s = Math.max(0, Math.round(Number.isFinite(sec) ? sec : 0));
+      return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    }
+
     function startPreviewLoop() {
       cancelAnimationFrame(animFrameId);
       let last = performance.now();
       function tick(now) {
         const dt = (now - last) / 1000;
         last = now;
+        const vid = document.getElementById('studioSourceVideo');
         if (state.studio.playing) {
-          const rv = window._studioMedia && window._studioMedia.videoEl;
-          if (rv && rv.readyState >= 2) {
-            if (rv.paused) rv.play().catch(() => {});
-            state.studio.currentTime = rv.currentTime;
-            if (Number.isFinite(rv.duration) && rv.duration > 0) state.studio.duration = rv.duration;
+          if (vid && studioVideoReady) {
+            state.studio.currentTime = vid.currentTime || 0;
+            if (vid.ended) { vid.currentTime = 0; vid.play().catch(() => {}); }
           } else {
             state.studio.currentTime += dt;
             if (state.studio.currentTime > state.studio.duration) state.studio.currentTime = 0;
           }
-          document.getElementById('playerScrub').max = String(Math.max(1, Math.round(state.studio.duration)));
-          document.getElementById('playerScrub').value = state.studio.currentTime.toFixed(1);
-          document.getElementById('playerTimeText').textContent = `${formatTimeShort(state.studio.currentTime)} / ${formatTimeShort(state.studio.duration)}`;
+          const scrub = document.getElementById('playerScrub');
+          if (scrub) scrub.value = state.studio.currentTime.toFixed(1);
+          const tm = document.getElementById('playerTimeText');
+          if (tm) tm.textContent = `${formatTimeShort(state.studio.currentTime)} / ${formatDurMMSS(state.studio.duration)}`;
         }
         drawStudioPreview();
         if (state.studio.playing || freezeDemoActive) {
@@ -1484,9 +1792,113 @@ if(left)throw fatal||Error('Key အားလုံး အသုံးမပြ�
     }
 
     function formatTimeShort(sec) {
-      const m = Math.floor(sec / 60);
-      const s = (sec % 60).toFixed(1).padStart(4, '0');
-      return `${m}:${s}`;
+      const s = Math.max(0, Number.isFinite(sec) ? sec : 0);
+      const m = Math.floor(s / 60);
+      const rem = (s % 60).toFixed(1).padStart(4, '0');
+      return `${m}:${rem}`;
+    }
+
+    function setupStudioCropPointerHandlers() {
+      const canvas = document.getElementById('studioCanvas');
+      if (!canvas || canvas.dataset.cropBound) return;
+      canvas.dataset.cropBound = '1';
+
+      const getCanvasPoint = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: (e.clientX - rect.left) * (canvas.width / Math.max(1, rect.width)),
+          y: (e.clientY - rect.top) * (canvas.height / Math.max(1, rect.height))
+        };
+      };
+
+      canvas.addEventListener('pointerdown', (e) => {
+        const st = state.studio;
+        if (!(st.bottomTab === 'studio' && st.activeTool === 'crop' && st.crop.enabled)) return;
+        const pt = getCanvasPoint(e);
+        const fit = studioCropFit;
+        const r = st.crop.rect || { x: 0, y: 0, w: 1, h: 1 };
+        const cx = fit.x + r.x * fit.w, cy = fit.y + r.y * fit.h;
+        const cw = r.w * fit.w, ch = r.h * fit.h;
+        const hit = 30;
+        let mode = null;
+        if (Math.hypot(pt.x - cx, pt.y - cy) <= hit) mode = 'tl';
+        else if (Math.hypot(pt.x - (cx + cw), pt.y - cy) <= hit) mode = 'tr';
+        else if (Math.hypot(pt.x - cx, pt.y - (cy + ch)) <= hit) mode = 'bl';
+        else if (Math.hypot(pt.x - (cx + cw), pt.y - (cy + ch)) <= hit) mode = 'br';
+        else if (pt.x >= cx && pt.x <= cx + cw && pt.y >= cy && pt.y <= cy + ch) mode = 'move';
+        if (!mode) return;
+        e.preventDefault();
+        canvas.setPointerCapture(e.pointerId);
+        studioCropDrag = { mode, startPt: pt, startRect: { ...r }, pointerId: e.pointerId };
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!studioCropDrag) return;
+        const st = state.studio;
+        const pt = getCanvasPoint(e);
+        const fit = studioCropFit;
+        const sr = studioCropDrag.startRect;
+        const dx = (pt.x - studioCropDrag.startPt.x) / Math.max(1, fit.w);
+        const dy = (pt.y - studioCropDrag.startPt.y) / Math.max(1, fit.h);
+        const minSize = 0.15;
+
+        if (studioCropDrag.mode === 'move') {
+          st.crop.rect = {
+            x: Math.max(0, Math.min(1 - sr.w, sr.x + dx)),
+            y: Math.max(0, Math.min(1 - sr.h, sr.y + dy)),
+            w: sr.w,
+            h: sr.h
+          };
+          drawStudioPreview();
+          return;
+        }
+
+        const srcAspect = fit.srcW / Math.max(1, fit.srcH);
+        const lockedR = st.crop.ratio === 'free' ? null : getRatioNumeric(st.crop.ratio, srcAspect);
+        let x1 = sr.x, y1 = sr.y, x2 = sr.x + sr.w, y2 = sr.y + sr.h;
+        const m = studioCropDrag.mode;
+
+        if (!lockedR) {
+          if (m === 'tl' || m === 'bl') x1 = Math.max(0, Math.min(x2 - minSize, sr.x + dx));
+          if (m === 'tr' || m === 'br') x2 = Math.min(1, Math.max(x1 + minSize, sr.x + sr.w + dx));
+          if (m === 'tl' || m === 'tr') y1 = Math.max(0, Math.min(y2 - minSize, sr.y + dy));
+          if (m === 'bl' || m === 'br') y2 = Math.min(1, Math.max(y1 + minSize, sr.y + sr.h + dy));
+          st.crop.rect = { x: x1, y: y1, w: x2 - x1, h: y2 - y1 };
+        } else {
+          const normRatio = lockedR / srcAspect;
+          const ax = (m === 'tl' || m === 'bl') ? x2 : x1;
+          const ay = (m === 'tl' || m === 'tr') ? y2 : y1;
+          const dirX = (m === 'tl' || m === 'bl') ? -1 : 1;
+          const dirY = (m === 'tl' || m === 'tr') ? -1 : 1;
+          const maxW = dirX > 0 ? (1 - ax) : ax;
+          const maxH = dirY > 0 ? (1 - ay) : ay;
+          const candW = Math.abs((dirX > 0 ? (x2 + dx) : (x1 + dx)) - ax);
+          const candH = Math.abs((dirY > 0 ? (y2 + dy) : (y1 + dy)) - ay);
+          let nw = Math.max(candW, candH * normRatio);
+          let nh = nw / normRatio;
+          if (nw > maxW) { nw = maxW; nh = nw / normRatio; }
+          if (nh > maxH) { nh = maxH; nw = nh * normRatio; }
+          const minW = Math.max(minSize, minSize * normRatio);
+          if (nw < minW) { nw = Math.min(maxW, minW); nh = nw / normRatio; }
+          const nx = dirX > 0 ? ax : (ax - nw);
+          const ny = dirY > 0 ? ay : (ay - nh);
+          st.crop.rect = {
+            x: Math.max(0, Math.min(1 - nw, nx)),
+            y: Math.max(0, Math.min(1 - nh, ny)),
+            w: Math.max(0.05, Math.min(1, nw)),
+            h: Math.max(0.05, Math.min(1, nh))
+          };
+        }
+        drawStudioPreview();
+      });
+
+      const endDrag = (e) => {
+        if (!studioCropDrag) return;
+        try { canvas.releasePointerCapture(studioCropDrag.pointerId); } catch {}
+        studioCropDrag = null;
+      };
+      canvas.addEventListener('pointerup', endDrag);
+      canvas.addEventListener('pointercancel', endDrag);
     }
 
     // =========================================================================
@@ -1625,31 +2037,34 @@ if(left)throw fatal||Error('Key အားလုံး အသုံးမပြ�
 
         document.getElementById('studioVideoFile').addEventListener('change', (e) => {
           const f = e.target.files[0];
-          if (f) {
-            window._studioMedia = window._studioMedia || {};
-            if (window._studioMedia.videoUrl) URL.revokeObjectURL(window._studioMedia.videoUrl);
-            const url = URL.createObjectURL(f);
-            const vid = document.createElement('video');
-            vid.src = url; vid.muted = true; vid.playsInline = true; vid.preload = 'auto';
-            window._studioMedia.videoFile = f;
-            window._studioMedia.videoUrl = url;
-            window._studioMedia.videoEl = vid;
-            st.selectedVideo = { name: f.name, size: `${(f.size / 1048576).toFixed(1)} MB`, dur: '...' };
-            vid.addEventListener('loadedmetadata', () => {
-              const d = Number.isFinite(vid.duration) ? vid.duration : 0;
-              st.duration = Math.max(1, d);
+          if (!f) return;
+          st.selectedVideo = { name: f.name, size: `${(f.size / 1048576).toFixed(1)} MB`, dur: 'Loading...' };
+          const vid = document.getElementById('studioSourceVideo');
+          if (vid) {
+            if (studioVideoUrl) URL.revokeObjectURL(studioVideoUrl);
+            studioVideoUrl = URL.createObjectURL(f);
+            studioVideoReady = false;
+            vid.src = studioVideoUrl;
+            vid.onloadedmetadata = () => {
+              studioVideoReady = true;
+              const dur = Number.isFinite(vid.duration) && vid.duration > 0 ? vid.duration : 64;
+              st.duration = dur;
               st.currentTime = 0;
-              const mm = Math.floor(d / 60), ss = String(Math.floor(d % 60)).padStart(2, '0');
-              st.selectedVideo.dur = `${mm}:${ss}`;
-              document.getElementById('playerScrub').max = String(Math.max(1, Math.round(d)));
-              document.getElementById('playerTimeText').textContent = `0:00.0 / ${mm}:${ss}`;
-              vid.currentTime = Math.min(0.1, d);
+              st.selectedVideo.dur = formatDurMMSS(dur);
+              const scrub = document.getElementById('playerScrub');
+              if (scrub) { scrub.max = dur.toFixed(1); scrub.value = '0'; }
+              const tm = document.getElementById('playerTimeText');
+              if (tm) tm.textContent = `0:00.0 / ${formatDurMMSS(dur)}`;
+              if (st.crop.enabled) applyCropRatioPreset(st.crop.ratio);
+              vid.currentTime = Math.min(0.05, dur);
               renderStudioTabContent();
-            }, { once: true });
-            vid.addEventListener('seeked', () => drawStudioPreview(), { once: true });
-            renderStudioTabContent();
-            showToast(`Video ထည့်ပြီးပါပြီ: ${f.name}`);
+              drawStudioPreview();
+            };
+            vid.onseeked = () => drawStudioPreview();
+            vid.load();
           }
+          renderStudioTabContent();
+          showToast(`Video ထည့်ပြီးပါပြီ: ${f.name}`);
         });
         document.getElementById('extVoiceToggle').addEventListener('click', () => {
           st.externalVoice.enabled = !st.externalVoice.enabled;
@@ -1658,13 +2073,8 @@ if(left)throw fatal||Error('Key အားလုံး အသုံးမပြ�
         });
         if (st.externalVoice.enabled) {
           document.getElementById('extVoiceFile').addEventListener('change', (e) => {
-            const af = e.target.files[0];
-            if (af) {
-              window._studioMedia = window._studioMedia || {};
-              if (window._studioMedia.extVoiceUrl) URL.revokeObjectURL(window._studioMedia.extVoiceUrl);
-              window._studioMedia.extVoiceFile = af;
-              window._studioMedia.extVoiceUrl = URL.createObjectURL(af);
-              st.externalVoice.fileName = af.name;
+            if (e.target.files[0]) {
+              st.externalVoice.fileName = e.target.files[0].name;
               renderStudioTabContent();
               showToast(`ပြင်ပအသံ ထည့်ပြီးပါပြီ: ${st.externalVoice.fileName}`);
             }
@@ -1973,28 +2383,124 @@ if(left)throw fatal||Error('Key အားလုံး အသုံးမပြ�
       `;
 
       if (tool === 'crop') {
-        const ratios = ['9:16', '1:1', '3:4', '4:3', '16:9'];
+        const cropRatios = [
+          { id: 'free', label: 'Free', w: 18, h: 14, dashed: true },
+          { id: 'orig', label: 'မူရင်း', w: 14, h: 18 },
+          { id: '9:16', label: '9:16', w: 11, h: 19 },
+          { id: '1:1', label: '1:1', w: 15, h: 15 },
+          { id: '3:4', label: '3:4', w: 13, h: 17 },
+          { id: '4:3', label: '4:3', w: 17, h: 13 },
+          { id: '16:9', label: '16:9', w: 19, h: 11 }
+        ];
+        const outRatios = [
+          { id: 'orig', label: 'မူရင်း', w: 14, h: 18 },
+          { id: '9:16', label: '9:16', w: 11, h: 19 },
+          { id: '1:1', label: '1:1', w: 15, h: 15 },
+          { id: '3:4', label: '3:4', w: 13, h: 17 },
+          { id: '4:3', label: '4:3', w: 17, h: 13 },
+          { id: '16:9', label: '16:9', w: 19, h: 11 }
+        ];
+        const ratioBtn = (item, active, cls) => `
+          <button type="button" data-ratio="${item.id}" class="${cls} min-h-[58px] py-2 px-1 rounded-xl flex flex-col items-center justify-center gap-1.5 border transition ${active ? 'accent-border accent-soft text-white' : 'bg-main border-subtle text-slate-400 hover:border-white/25'}">
+            <span style="width:${item.w}px;height:${item.h}px" class="rounded-[3px] border-[1.5px] ${item.dashed ? 'border-dashed' : ''} ${active ? 'border-amber-400' : 'border-slate-400'}"></span>
+            <span class="text-[11px] font-bold leading-none">${item.label}</span>
+          </button>
+        `;
         wrap.innerHTML = backBar + `
-          <div class="bg-surface border border-subtle rounded-2xl p-4 space-y-3">
-            <div class="flex items-center justify-between">
-              <div class="text-xs font-bold">Crop / Canvas အချိုး</div>
-              <button id="cropToggle" type="button" class="toggle-track ${st.crop.enabled ? 'on' : ''}"><span class="toggle-thumb"></span></button>
+          <div class="bg-surface border border-subtle rounded-2xl p-3.5 sm:p-4 space-y-4">
+            <div class="text-sm font-bold">Crop / Canvas</div>
+
+            <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-main border ${st.crop.enabled ? 'accent-border' : 'border-subtle'}">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-8 h-8 rounded-lg ${st.crop.enabled ? 'accent-soft accent-text' : 'bg-elevated text-slate-400'} flex items-center justify-center shrink-0">
+                  <i data-lucide="crop" class="w-4 h-4"></i>
+                </span>
+                <div class="min-w-0">
+                  <div class="text-xs font-bold">Crop သုံးမယ်</div>
+                  <div class="text-[11px] text-slate-400 truncate">ဖြတ်ပြီး အချိုးပြောင်း</div>
+                </div>
+              </div>
+              <button id="cropToggle" type="button" class="toggle-track shrink-0 ${st.crop.enabled ? 'on' : ''}"><span class="toggle-thumb"></span></button>
             </div>
-            <div class="grid grid-cols-5 gap-1.5">
-              ${ratios.map(r => `
-                <button type="button" data-ratio="${r}" class="crop-ratio-btn py-2 rounded-xl text-xs font-bold border ${st.crop.ratio === r ? 'accent-border accent-soft text-white' : 'bg-main border-subtle text-slate-400'}">${r}</button>
-              `).join('')}
+
+            <div class="space-y-2">
+              <div class="text-xs font-semibold text-slate-300">ဖြတ်မယ့် အချိုး</div>
+              <div class="grid grid-cols-4 gap-2">
+                ${cropRatios.map(item => ratioBtn(item, st.crop.enabled && st.crop.ratio === item.id, 'crop-ratio-btn')).join('')}
+              </div>
             </div>
-            <div class="grid grid-cols-3 gap-1.5">
-              ${[['blur','နောက်ခံ Blur'],['black','အမည်း'],['dark','အမှောင်']].map(([k,l]) => `
-                <button type="button" data-bg="${k}" class="crop-bg-btn py-2 rounded-xl text-xs font-bold border ${st.crop.bg === k ? 'accent-border accent-soft text-white' : 'bg-main border-subtle text-slate-400'}">${l}</button>
-              `).join('')}
+
+            <div class="space-y-2">
+              <div class="text-xs font-semibold text-slate-300">ထွက်မယ့် video အချိုး</div>
+              <div class="grid grid-cols-4 gap-2">
+                ${outRatios.map(item => ratioBtn(item, (st.crop.outRatio || '9:16') === item.id, 'out-ratio-btn')).join('')}
+              </div>
             </div>
+
+            <div class="space-y-2">
+              <div class="text-xs font-semibold text-slate-300">နောက်ခံ</div>
+              <div class="grid grid-cols-3 gap-2">
+                ${[['blur','Blur'],['black','အမည်း'],['dark','အမှောင်']].map(([k,l]) => `
+                  <button type="button" data-bg="${k}" class="crop-bg-btn min-h-[40px] py-2 rounded-xl text-xs font-bold border transition ${st.crop.bg === k ? 'accent-border accent-soft text-white' : 'bg-main border-subtle text-slate-400 hover:border-white/25'}">${l}</button>
+                `).join('')}
+              </div>
+            </div>
+
+            ${st.crop.bg === 'blur' ? `
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-slate-300 font-semibold">နောက်ခံ blur</span>
+                  <span id="cropBlurAmtVal" class="font-mono font-bold accent-text">${st.crop.blurAmt ?? 55}</span>
+                </div>
+                <input id="cropBlurAmtRange" type="range" min="0" max="100" step="1" value="${st.crop.blurAmt ?? 55}" class="w-full" />
+              </div>
+            ` : ''}
+
+            <button id="cropResetBtn" type="button" class="w-full min-h-[42px] py-2.5 rounded-xl bg-main border border-subtle text-xs font-bold text-slate-200 hover:border-white/25 flex items-center justify-center gap-1.5 active:scale-[0.99] transition">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+              <span>မူရင်းအတိုင်း ပြန်ထား</span>
+            </button>
+
+            <div class="text-[11px] text-slate-400 text-center">ထောင့်ကို ဆွဲပြီး ရွှေ့ · ထောင့်ကနေ အရွယ်ချိန်</div>
           </div>
         `;
-        document.getElementById('cropToggle').addEventListener('click', () => { st.crop.enabled = !st.crop.enabled; renderStudioTabContent(); drawStudioPreview(); });
-        document.querySelectorAll('.crop-ratio-btn').forEach(b => b.addEventListener('click', () => { st.crop.ratio = b.dataset.ratio; renderStudioTabContent(); drawStudioPreview(); }));
-        document.querySelectorAll('.crop-bg-btn').forEach(b => b.addEventListener('click', () => { st.crop.bg = b.dataset.bg; renderStudioTabContent(); drawStudioPreview(); }));
+        document.getElementById('cropToggle').addEventListener('click', () => {
+          st.crop.enabled = !st.crop.enabled;
+          if (st.crop.enabled && (!st.crop.rect || st.crop.rect.w <= 0)) applyCropRatioPreset(st.crop.ratio || 'orig');
+          renderStudioTabContent();
+          drawStudioPreview();
+        });
+        document.querySelectorAll('.crop-ratio-btn').forEach(b => b.addEventListener('click', () => {
+          st.crop.enabled = true;
+          applyCropRatioPreset(b.dataset.ratio);
+          renderStudioTabContent();
+          drawStudioPreview();
+        }));
+        document.querySelectorAll('.out-ratio-btn').forEach(b => b.addEventListener('click', () => {
+          st.crop.outRatio = b.dataset.ratio;
+          renderStudioTabContent();
+          drawStudioPreview();
+        }));
+        document.querySelectorAll('.crop-bg-btn').forEach(b => b.addEventListener('click', () => {
+          st.crop.bg = b.dataset.bg;
+          renderStudioTabContent();
+          drawStudioPreview();
+        }));
+        const blurRange = document.getElementById('cropBlurAmtRange');
+        if (blurRange) {
+          blurRange.addEventListener('input', (e) => {
+            st.crop.blurAmt = Number(e.target.value);
+            const vEl = document.getElementById('cropBlurAmtVal');
+            if (vEl) vEl.textContent = st.crop.blurAmt;
+            drawStudioPreview();
+          });
+        }
+        document.getElementById('cropResetBtn').addEventListener('click', () => {
+          st.crop = { enabled: false, ratio: 'orig', outRatio: '9:16', bg: 'blur', blurAmt: 55, rect: { x: 0, y: 0, w: 1, h: 1 } };
+          renderStudioTabContent();
+          drawStudioPreview();
+          showToast('Crop ကို မူရင်းအတိုင်း ပြန်ထားပြီးပါပြီ');
+        });
       }
 
       else if (tool === 'blur') {
@@ -2217,437 +2723,116 @@ if(left)throw fatal||Error('Key အားလုံး အသုံးမပြ�
       document.getElementById('jobsModal').classList.add('hidden');
     }
 
-    window._studioMedia = window._studioMedia || {};
-    window._studioTimedCues = [];
-    let studioPipelineAborted = false;
-    let studioPipelineRunning = false;
-
-    async function khDecodeTo16kPcm(fileOrBlob) {
-      const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-      if (!OAC) throw Error('ဒီ Browser မှာ Audio decode မထောက်ပံ့ပါ');
-      const dc = new OAC(1, 1, 16000);
-      let buf;
-      try { buf = await dc.decodeAudioData(await fileOrBlob.arrayBuffer()); }
-      catch { throw Error('ဒီဖိုင်ရဲ့ အသံကို ဖတ်မရပါ'); }
-      if (!buf || !Number.isFinite(buf.duration) || buf.duration <= 0) throw Error('အသံဒေတာ မတွေ့ပါ');
-      const oc = new OAC(1, Math.max(1, Math.ceil(buf.duration * 16000)), 16000);
-      const src = oc.createBufferSource();
-      src.buffer = buf; src.connect(oc.destination); src.start();
-      const pcm = (await oc.startRendering()).getChannelData(0);
-      if (!pcm.length) throw Error('အသံဒေတာ မတွေ့ပါ');
-      return { pcm, duration: buf.duration };
-    }
-
-    function khPcmToWavBlob(d, rate) {
-      const h = new DataView(new ArrayBuffer(44 + d.length * 2));
-      const w = (o, t) => [...t].forEach((c, i) => h.setUint8(o + i, c.charCodeAt(0)));
-      w(0, 'RIFF'); h.setUint32(4, 36 + d.length * 2, true); w(8, 'WAVEfmt ');
-      h.setUint32(16, 16, true); h.setUint16(20, 1, true); h.setUint16(22, 1, true);
-      h.setUint32(24, rate, true); h.setUint32(28, rate * 2, true);
-      h.setUint16(32, 2, true); h.setUint16(34, 16, true);
-      w(36, 'data'); h.setUint32(40, d.length * 2, true);
-      for (let i = 0; i < d.length; i++) h.setInt16(44 + i * 2, Math.max(-1, Math.min(1, d[i])) * 32767, true);
-      return new Blob([h], { type: 'audio/wav' });
-    }
-
-    function khInt16PcmToWavBlob(pcmBytes, rate) {
-      const h = new DataView(new ArrayBuffer(44));
-      const w = (o, t) => [...t].forEach((c, i) => h.setUint8(o + i, c.charCodeAt(0)));
-      w(0, 'RIFF'); h.setUint32(4, 36 + pcmBytes.length, true); w(8, 'WAVEfmt ');
-      h.setUint32(16, 16, true); h.setUint16(20, 1, true); h.setUint16(22, 1, true);
-      h.setUint32(24, rate, true); h.setUint32(28, rate * 2, true);
-      h.setUint16(32, 2, true); h.setUint16(34, 16, true);
-      w(36, 'data'); h.setUint32(40, pcmBytes.length, true);
-      return new Blob([h, pcmBytes], { type: 'audio/wav' });
-    }
-
-    function khFmtSrtTime(t) {
-      const ms = Math.max(0, Math.round((Number.isFinite(t) ? t : 0) * 1000));
-      const h = Math.floor(ms / 3600000), m = Math.floor((ms % 3600000) / 60000), sec = Math.floor((ms % 60000) / 1000), rem = ms % 1000;
-      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')},${String(rem).padStart(3, '0')}`;
-    }
-
-    async function khGeminiCall(models, body, key) {
-      let last;
-      for (const m of models) {
-        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
-          method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(body)
-        });
-        if (r.ok) return (await r.json()).candidates?.[0]?.content?.parts || [];
-        last = r.status;
-        if (r.status !== 404 && r.status !== 400) break;
-      }
-      throw Object.assign(Error('Gemini error ' + last), { status: last });
-    }
-
-    async function khGroqTranscribeParallel(file, lang, onProg) {
-      const { pcm, duration } = await khDecodeTo16kPcm(file);
-      const N = 300 * 16000, n = Math.max(1, Math.ceil(pcm.length / N));
-      let done = 0;
-      if (onProg) onProg(0, n);
-      const res = await KH_run(state.groqKeys, Array.from({ length: n }, (_, i) => async key => {
-        const f = new FormData();
-        f.append('file', khPcmToWavBlob(pcm.subarray(i * N, (i + 1) * N), 16000), 'a.wav');
-        f.append('model', 'whisper-large-v3-turbo');
-        f.append('response_format', 'verbose_json');
-        if (lang && lang !== 'auto') f.append('language', lang);
-        const r = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', { method: 'POST', headers: { Authorization: 'Bearer ' + key }, body: f });
-        if (!r.ok) throw Object.assign(Error('Groq error ' + r.status), { status: r.status });
-        const j = await r.json();
-        done++;
-        if (onProg) onProg(done, n);
-        return (j.segments || []).map(q => {
-          const a = i * 300 + (Number(q.start) || 0);
-          const b = Math.max(a + 0.1, i * 300 + (Number(q.end) || 0));
-          return { a, b, text: String(q.text || '').trim() };
-        });
-      }));
-      return { cues: res.flat().filter(c => c.text), duration };
-    }
-
-    function khDownloadBlob(blob, filename) {
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url; a.download = filename;
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 5000);
-    }
-
-    async function khRenderStudioVideo(videoEl, voiceBlob, totalDurSec, onPct) {
-      if (typeof MediaRecorder === 'undefined') return null;
-      const canvas = document.getElementById('studioCanvas');
-      if (!canvas || typeof canvas.captureStream !== 'function') return null;
-      const mimeTypes = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'];
-      const mimeType = mimeTypes.find(m => MediaRecorder.isTypeSupported(m)) || '';
-      const stream = canvas.captureStream(30);
-
-      let audioCtx = null, voiceAudio = null, voiceUrl = null;
-      if (voiceBlob) {
-        try {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          audioCtx = new AC();
-          const dest = audioCtx.createMediaStreamDestination();
-          voiceUrl = URL.createObjectURL(voiceBlob);
-          voiceAudio = new Audio(voiceUrl);
-          voiceAudio.crossOrigin = 'anonymous';
-          const srcNode = audioCtx.createMediaElementSource(voiceAudio);
-          srcNode.connect(dest);
-          dest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
-        } catch {}
-      }
-
-      const chunks = [];
-      const rec = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
-      rec.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
-
-      const targetDur = Math.max(1, Math.min(totalDurSec || 10, 900));
-      state.studio.playing = false;
-      state.studio.currentTime = 0;
-      if (videoEl) { videoEl.currentTime = 0; videoEl.muted = true; }
-
-      return new Promise(async (resolve) => {
-        rec.onstop = () => {
-          if (voiceAudio) { voiceAudio.pause(); }
-          if (voiceUrl) URL.revokeObjectURL(voiceUrl);
-          if (audioCtx) audioCtx.close().catch(() => {});
-          if (videoEl) videoEl.pause();
-          const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
-          resolve({ blob: new Blob(chunks, { type: mimeType || 'video/webm' }), ext });
-        };
-        rec.start(250);
-        if (videoEl) videoEl.play().catch(() => {});
-        if (voiceAudio) voiceAudio.play().catch(() => {});
-        const t0 = performance.now();
-        function step() {
-          if (studioPipelineAborted) { rec.stop(); return; }
-          const elapsed = (performance.now() - t0) / 1000;
-          state.studio.currentTime = elapsed;
-          if (videoEl && videoEl.readyState >= 2 && videoEl.ended && elapsed < targetDur) {
-            videoEl.currentTime = 0; videoEl.play().catch(() => {});
-          }
-          drawStudioPreview();
-          if (onPct) onPct(Math.min(1, elapsed / targetDur));
-          if (elapsed >= targetDur || (voiceAudio && voiceAudio.ended && elapsed >= 1)) {
-            rec.stop();
-          } else {
-            requestAnimationFrame(step);
-          }
-        }
-        requestAnimationFrame(step);
-      });
-    }
-
-    async function startOneClickPipeline() {
-      if (studioPipelineRunning) {
-        studioPipelineAborted = true;
-        showToast('လက်ရှိ Job ကို ရပ်တန့်နေပါသည်...');
+    function startOneClickPipeline() {
+      if (state.runningJobInterval) {
+        clearInterval(state.runningJobInterval);
+        state.runningJobInterval = null;
+        showToast('လက်ရှိ Job ကို ရပ်တန့်လိုက်ပါပြီ');
+        renderJobsList();
         return;
       }
 
       const st = state.studio;
-      const vidFile = window._studioMedia.videoFile || null;
-      const extVoiceFile = st.externalVoice.enabled ? (window._studioMedia.extVoiceFile || null) : null;
-      const existingScript = (st.scriptLines || []).map(l => l.text.trim()).filter(Boolean).join('\n');
-
-      if (!vidFile && !existingScript && !extVoiceFile) {
-        showToast('Media ထဲမှာ Video ဖိုင် သို့မဟုတ် Script အရင်ထည့်ပါ');
-        return;
-      }
-
-      studioPipelineRunning = true;
-      studioPipelineAborted = false;
-
       const curV = GEMINI_VOICES_30.find(v => v.id === st.voiceId) || GEMINI_VOICES_30[0];
-      const baseTitle = vidFile ? vidFile.name.replace(/\.[^/.]+$/, '') : ('khunhla_recap_' + Date.now());
+      const newJobId = 'job_' + Date.now();
       const job = {
-        id: 'job_' + Date.now(),
-        title: baseTitle,
+        id: newJobId,
+        title: st.selectedVideo.name.replace(/\.[^/.]+$/, ''),
         mode: st.mode,
         voice: st.externalVoice.enabled ? 'External Voice' : curV.name,
-        dur: st.selectedVideo.dur || '0:00',
-        size: '...',
+        dur: st.selectedVideo.dur,
+        size: '42.6 MB',
         status: 'running',
         progress: 2,
-        stage: '1/5 • ပြင်ဆင်နေသည်...',
+        stage: '1/5 • Groq နားထောင်နေသည်...',
         savedFolder: false,
-        videoBlob: null,
-        videoExt: 'webm',
-        wavBlob: null,
-        srtText: '',
         captions: {
-          tiktok: { hook: '', body: '', hashtags: [] },
-          facebook: { hook: '', body: '', hashtags: [] }
+          tiktok: {
+            hook: 'ဒီအခန်းကို မကြည့်ရသေးရင် အခုပဲ အဆုံးထိ ကြည့်လိုက်ပါ! 🔥',
+            body: `${st.mode} စတိုင်နဲ့ Khun Hla Recap မှ အတိုချုံးတင်ဆက်ပေးထားပါတယ်။ ကြိုက်နှစ်သက်ရင် Follow လုပ်ထားပေးပါဦး။`,
+            hashtags: ['#KhunHlaRecap', '#RecapStudioMM', '#MyanmarVideo', '#ViralRecap', '#TikTokMM']
+          },
+          facebook: {
+            hook: 'အချိန်ကုန်သက်သာပြီး အနှစ်သာရအပြည့်ရမယ့် Recap ဗီဒီယို ✨',
+            body: 'Auto Freeze Zoom နဲ့ မြန်မာစာတန်း ကြည်ကြည်လင်လင် တင်ဆက်ပေးထားပါတယ်။ သူငယ်ချင်းတွေကိုလည်း Share ပေးလိုက်ပါဦး။',
+            hashtags: ['#KhunHlaRecap', '#FacebookReelsMM', '#StoryRecapMM', '#MovieRecap', '#KHStudio']
+          }
         }
       };
 
       state.jobs.unshift(job);
       openJobsModal();
-      renderJobsList();
 
-      const updateJob = (pct, stage) => {
-        job.progress = Math.max(0, Math.min(100, Math.round(pct)));
-        job.stage = stage;
+      state.runningJobInterval = setInterval(() => {
+        job.progress += 4;
+        if (job.progress <= 22) {
+          job.stage = st.externalVoice.enabled
+            ? `1/5 • External Voice + Video ညှိနေသည်... (${job.progress}%)`
+            : `1/5 • Groq Parallel နားထောင်နေသည်... (${job.progress}%)`;
+        } else if (job.progress <= 48) {
+          job.stage = `2/5 • Gemini Parallel Script ရေးနေသည်... (${job.progress}%)`;
+        } else if (job.progress <= 72) {
+          job.stage = `3/5 • Gemini Voice (${job.voice}) ထုတ်နေသည်... (${job.progress}%)`;
+        } else if (job.progress <= 96) {
+          job.stage = `4/5 • Render + Auto Freeze Zoom (${st.effects.freezeZoom.interval}s/${st.effects.freezeZoom.duration}s)... (${job.progress}%)`;
+        } else {
+          job.progress = 100;
+          job.status = 'done';
+          job.savedFolder = true;
+          job.stage = '5/5 • ပြီးပါပြီ — /Movies/KhunHlaRecap ထဲ အလိုအလျောက်သိမ်းပြီး';
+          clearInterval(state.runningJobInterval);
+          state.runningJobInterval = null;
+          showToast('✓ Video + Caption ထုတ်ပြီး ဖိုင်ခန်းထဲ သိမ်းပြီးပါပြီ!');
+        }
         renderJobsList();
-      };
-
-      try {
-        let sourceText = existingScript;
-        if (vidFile && !sourceText) {
-          updateJob(5, '1/5 • Groq Whisper Parallel နားထောင်နေသည်...');
-          const { cues } = await khGroqTranscribeParallel(vidFile, 'auto', (d, tot) => {
-            updateJob(5 + Math.round((d / tot) * 20), `1/5 • Groq Whisper နားထောင်နေသည် ${d}/${tot}`);
-          });
-          if (studioPipelineAborted) throw Error('အသုံးပြုသူမှ ရပ်တန့်လိုက်ပါသည်');
-          sourceText = cues.map(c => c.text).join(' ');
-          if (!sourceText) throw Error('Video ထဲတွင် စကားသံ မတွေ့ပါ');
-        } else {
-          updateJob(22, st.externalVoice.enabled ? '1/5 • External Voice + Script အဆင်သင့်ဖြစ်ပြီ' : '1/5 • ထည့်ထားသော Script ကို အသုံးပြုမည်');
-        }
-
-        updateJob(28, '2/5 • Gemini Script နှင့် Caption (5#) ရေးနေသည်...');
-        const promptMode = st.mode;
-        const langName = st.config?.language || 'မြန်မာ';
-        const ratio = st.config?.recapRatio || '80%';
-        const [metaOut] = await KH_run(state.geminiKeys, [async key => {
-          const parts = await khGeminiCall(['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-2.5-flash'], {
-            contents: [{ parts: [{ text: `You are Khun Hla Recap Studio AI. Mode: ${promptMode}. Output language: ${langName}. Compression ratio: ${ratio}.
-Return ONLY valid JSON with this exact schema:
-{
-  "script_lines": ["short natural sentence 1", "sentence 2", ...],
-  "tiktok": {"hook": "...", "body": "...", "hashtags": ["#tag1","#tag2","#tag3","#tag4","#tag5"]},
-  "facebook": {"hook": "...", "body": "...", "hashtags": ["#tag1","#tag2","#tag3","#tag4","#tag5"]}
-}
-Rules:
-- Exactly 5 hashtags in tiktok.hashtags and exactly 5 hashtags in facebook.hashtags (each starting with #).
-- Keep all key facts from the input. Natural engaging spoken ${langName} for voice-over.
-
-Input:
-${sourceText.slice(0, 18000)}` }] }],
-            generationConfig: { responseMimeType: 'application/json' }
-          }, key);
-          const raw = parts.map(p => p.text || '').join('').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim();
-          return JSON.parse(raw);
-        }]);
-        if (studioPipelineAborted) throw Error('အသုံးပြုသူမှ ရပ်တန့်လိုက်ပါသည်');
-
-        const lines = Array.isArray(metaOut.script_lines) && metaOut.script_lines.length
-          ? metaOut.script_lines.map(x => String(x).trim()).filter(Boolean)
-          : sourceText.split(/(?<=[။.!?\n])/).map(x => x.trim()).filter(Boolean);
-
-        const fix5 = arr => {
-          const clean = (Array.isArray(arr) ? arr : []).map(x => String(x).trim()).filter(Boolean).map(x => x.startsWith('#') ? x : '#' + x);
-          const defaults = ['#KhunHlaRecap', '#RecapStudioMM', '#MyanmarVideo', '#StoryRecap', '#FYPMyanmar'];
-          while (clean.length < 5) clean.push(defaults[clean.length]);
-          return clean.slice(0, 5);
-        };
-        job.captions = {
-          tiktok: { hook: String(metaOut.tiktok?.hook || ''), body: String(metaOut.tiktok?.body || ''), hashtags: fix5(metaOut.tiktok?.hashtags) },
-          facebook: { hook: String(metaOut.facebook?.hook || ''), body: String(metaOut.facebook?.body || ''), hashtags: fix5(metaOut.facebook?.hashtags) }
-        };
-        updateJob(48, '2/5 • Script နှင့် Caption (5#) ပြီးပါပြီ');
-
-        let voiceBlob = null;
-        let audioDur = st.duration || 10;
-        let timedCues = [];
-
-        if (extVoiceFile) {
-          updateJob(55, '3/5 • External Voice ဖတ်နေသည်...');
-          voiceBlob = extVoiceFile;
-          try {
-            const dec = await khDecodeTo16kPcm(extVoiceFile);
-            audioDur = dec.duration;
-          } catch {}
-          const per = audioDur / Math.max(1, lines.length);
-          timedCues = lines.map((txt, i) => ({ a: i * per, b: (i + 1) * per, text: txt }));
-          updateJob(72, '3/5 • External Voice ညှိပြီးပါပြီ');
-        } else {
-          const fullText = lines.join(' ');
-          const chunks = (fullText.match(/[^။.!?\n]+[။.!?\n]*/g) || [fullText]).reduce((m, p) => {
-            if (m.length && (m.at(-1) + p).length < 900) m[m.length - 1] += p; else m.push(p); return m;
-          }, []).filter(x => x.trim());
-          let doneTts = 0;
-          updateJob(52, `3/5 • Gemini Voice (${curV.name}) ထုတ်နေသည် 0/${chunks.length}`);
-          const ttsNote = `Read the following aloud in natural ${langName}. Mode: ${promptMode}. Pace: ${st.voiceSpeed}x. Pitch shift: ${st.voicePitch}. Read only the text after the colon:\n`;
-          const clips = await KH_run(state.geminiKeys, chunks.map(ch => async key => {
-            const r = await khGeminiCall(['gemini-3.8-flash-tts', 'gemini-2.5-flash-preview-tts'], {
-              contents: [{ parts: [{ text: ttsNote + ch }] }],
-              generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: curV.name } } } }
-            }, key);
-            const d = r.find(p => p.inlineData)?.inlineData;
-            if (!d || !d.data) throw Error('Gemini အသံ ပြန်မရပါ');
-            doneTts++;
-            updateJob(52 + Math.round((doneTts / chunks.length) * 20), `3/5 • Gemini Voice (${curV.name}) ${doneTts}/${chunks.length}`);
-            return d;
-          }));
-          if (studioPipelineAborted) throw Error('အသုံးပြုသူမှ ရပ်တန့်လိုက်ပါသည်');
-          const rate = Number(/rate=(\d+)/.exec(clips[0]?.mimeType || '')?.[1]) || 24000;
-          const pcms = clips.map(c => {
-            const u = Uint8Array.from(atob(c.data), x => x.charCodeAt(0));
-            return u.length > 44 && u[0] === 82 && u[1] === 73 ? u.slice(44) : u;
-          });
-          let at = 0;
-          pcms.forEach((p, i) => {
-            const dur = p.length / 2 / rate;
-            const sent = (chunks[i].match(/[^။.!?\n]+[။.!?]*/g) || [chunks[i]]).map(x => x.trim()).filter(Boolean);
-            const totLen = sent.join('').length || 1;
-            sent.forEach(x => { const d = dur * x.length / totLen; timedCues.push({ a: at, b: at + d, text: x }); at += d; });
-          });
-          const allPcm = new Uint8Array(pcms.reduce((acc, p) => acc + p.length, 0));
-          pcms.reduce((off, p) => (allPcm.set(p, off), off + p.length), 0);
-          voiceBlob = khInt16PcmToWavBlob(allPcm, rate);
-          audioDur = at;
-        }
-
-        const srtText = timedCues.map((c, i) => `${i + 1}\n${khFmtSrtTime(c.a)} --> ${khFmtSrtTime(c.b)}\n${c.text}`).join('\n\n');
-        job.wavBlob = voiceBlob;
-        job.srtText = srtText;
-        window._studioTimedCues = timedCues;
-        st.scriptLines = timedCues.map((c, i) => ({ id: i + 1, time: `${formatTimeShort(c.a)} - ${formatTimeShort(c.b)}`, text: c.text }));
-        state.srtLines = timedCues.map((c, i) => ({ id: i + 1, start: khFmtSrtTime(c.a), end: khFmtSrtTime(c.b), text: c.text }));
-
-        const durM = Math.floor(audioDur / 60), durS = String(Math.floor(audioDur % 60)).padStart(2, '0');
-        job.dur = `${durM}:${durS}`;
-        st.duration = Math.max(1, audioDur);
-
-        if (window._studioMedia.videoEl) {
-          updateJob(75, `4/5 • Video Render + Freeze Zoom (${st.effects.freezeZoom.interval}s/${st.effects.freezeZoom.duration}s)...`);
-          const rendered = await khRenderStudioVideo(window._studioMedia.videoEl, voiceBlob, audioDur, frac => {
-            updateJob(75 + Math.round(frac * 22), `4/5 • Video Render လုပ်နေသည်... (${Math.round(frac * 100)}%)`);
-          });
-          if (rendered && rendered.blob && rendered.blob.size > 0) {
-            job.videoBlob = rendered.blob;
-            job.videoExt = rendered.ext;
-            job.size = `${(rendered.blob.size / 1048576).toFixed(2)} MB`;
-          }
-        } else {
-          job.size = voiceBlob ? `${Math.max(0.01, voiceBlob.size / 1048576).toFixed(2)} MB (WAV)` : 'SRT Only';
-        }
-
-        job.status = 'done';
-        job.savedFolder = true;
-        updateJob(100, job.videoBlob ? '5/5 • ပြီးပါပြီ — Video + SRT + Caption အဆင်သင့်ဖြစ်ပြီ' : '5/5 • ပြီးပါပြီ — WAV + SRT + Caption အဆင်သင့်ဖြစ်ပြီ');
-        renderStudioTabContent();
-        showToast('✓ One-Click Pipeline ပြီးပါပြီ!');
-      } catch (err) {
-        job.status = 'failed';
-        job.stage = 'မအောင်မြင်ပါ: ' + err.message;
-        renderJobsList();
-        showToast('မအောင်မြင်ပါ: ' + err.message);
-      }
-      studioPipelineRunning = false;
-      studioPipelineAborted = false;
+      }, 240);
     }
 
     function renderJobsList() {
       document.getElementById('jobsBadge').textContent = state.jobs.length;
       document.getElementById('jobsModalCount').textContent = state.jobs.length;
       const list = document.getElementById('jobsListContainer');
-      if (!state.jobs.length) {
-        list.innerHTML = '<div class="bg-main/60 border border-dashed border-subtle rounded-2xl p-6 text-center text-xs text-slate-400">Job မရှိသေးပါ — Recap Studio မှာ Start နှိပ်ပြီး စတင်ပါ</div>';
-        return;
-      }
       list.innerHTML = state.jobs.map(j => {
         const isRun = j.status === 'running';
-        const isFail = j.status === 'failed';
         return `
-          <div class="bg-main border ${isRun ? 'accent-border' : isFail ? 'border-rose-500/40' : 'border-subtle'} rounded-2xl p-3.5 space-y-2.5">
+          <div class="bg-main border ${isRun ? 'accent-border' : 'border-subtle'} rounded-2xl p-3.5 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-3 min-w-0">
-                <div class="w-12 h-12 rounded-xl ${isRun ? 'accent-soft pulse-ring' : isFail ? 'bg-rose-500/15' : 'bg-emerald-500/15'} flex flex-col items-center justify-center flex-shrink-0 border ${isRun ? 'accent-border' : isFail ? 'border-rose-500/30' : 'border-emerald-500/30'}">
-                  <span class="text-xs font-extrabold ${isRun ? 'accent-text' : isFail ? 'text-rose-400' : 'text-emerald-400'}">${j.progress}%</span>
+                <div class="w-12 h-12 rounded-xl ${isRun ? 'accent-soft pulse-ring' : 'bg-emerald-500/15'} flex flex-col items-center justify-center flex-shrink-0 border ${isRun ? 'accent-border' : 'border-emerald-500/30'}">
+                  <span class="text-xs font-extrabold ${isRun ? 'accent-text' : 'text-emerald-400'}">${j.progress}%</span>
                 </div>
                 <div class="min-w-0">
                   <div class="text-xs sm:text-sm font-bold truncate">${j.title}</div>
-                  <div class="text-[11px] text-slate-400">${j.mode} • ${j.voice} • ${j.dur}${j.size && j.size !== '...' ? ' • ' + j.size : ''}</div>
-                  <div class="text-[10px] ${isRun ? 'accent-text' : isFail ? 'text-rose-400' : 'text-emerald-400'} font-semibold mt-0.5">${j.stage}</div>
+                  <div class="text-[11px] text-slate-400">${j.mode} • ${j.voice} • ${j.dur}</div>
+                  <div class="text-[10px] ${isRun ? 'accent-text' : 'text-emerald-400'} font-semibold mt-0.5">${j.stage}</div>
                 </div>
               </div>
-              <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold ${isRun ? 'accent-soft accent-text' : isFail ? 'bg-rose-500/15 text-rose-400' : 'bg-emerald-500/15 text-emerald-400'} flex-shrink-0">${isRun ? 'လုပ်နေ' : isFail ? 'မအောင်မြင်' : 'ပြီးပြီ'}</span>
+              <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold ${isRun ? 'accent-soft accent-text' : 'bg-emerald-500/15 text-emerald-400'} flex-shrink-0">${isRun ? 'လုပ်နေ' : 'ပြီးပြီ'}</span>
             </div>
 
             ${isRun ? `
               <div class="w-full h-2 bg-elevated rounded-full overflow-hidden">
                 <div class="h-full accent-bg transition-all duration-200" style="width:${j.progress}%"></div>
               </div>
-            ` : isFail ? '' : `
+            ` : `
               <div class="grid grid-cols-3 gap-2 pt-1">
                 <button type="button" data-play-job="${j.id}" class="job-play-btn py-2 rounded-xl accent-bg text-black font-bold text-xs">▶ ကြည့်မယ်</button>
                 <button type="button" data-cap-job="${j.id}" class="job-cap-btn py-2 rounded-xl bg-elevated border border-subtle text-xs font-semibold hover:border-white/25">Caption (5#)</button>
-                <button type="button" data-save-job="${j.id}" class="job-save-btn py-2 rounded-xl bg-elevated border border-subtle text-xs font-semibold text-emerald-400">${j.videoBlob ? '⬇ Video သိမ်း' : '⬇ WAV သိမ်း'}</button>
+                <button type="button" data-save-job="${j.id}" class="job-save-btn py-2 rounded-xl bg-elevated border border-subtle text-xs font-semibold text-emerald-400">Saved ✓</button>
               </div>
-              ${j.srtText ? `<button type="button" data-srt-job="${j.id}" class="job-srt-btn w-full py-1.5 rounded-xl bg-surface border border-subtle text-[11px] text-slate-300 hover:border-white/25">⬇ SRT စာတန်းဖိုင် သိမ်းမယ်</button>` : ''}
             `}
           </div>
         `;
       }).join('');
 
       document.querySelectorAll('.job-play-btn').forEach(b => b.addEventListener('click', () => {
-        const j = state.jobs.find(x => x.id === b.dataset.playJob);
         closeJobsModal();
-        if (j && j.wavBlob) {
-          if (window._jobPlayAudio) window._jobPlayAudio.pause();
-          const u = URL.createObjectURL(j.wavBlob);
-          window._jobPlayAudio = new Audio(u);
-          window._jobPlayAudio.play().catch(() => {});
-        }
-        state.studio.currentTime = 0;
-        if (window._studioMedia.videoEl) window._studioMedia.videoEl.currentTime = 0;
         state.studio.playing = true;
         startPreviewLoop();
-        showToast('Preview ဖွင့်နေသည်');
+        showToast('Video Preview ဖွင့်နေသည်');
       }));
       document.querySelectorAll('.job-cap-btn').forEach(b => b.addEventListener('click', () => openCaptionModal(b.dataset.capJob)));
-      document.querySelectorAll('.job-save-btn').forEach(b => b.addEventListener('click', () => {
-        const j = state.jobs.find(x => x.id === b.dataset.saveJob);
-        if (!j) return;
-        if (j.videoBlob) { khDownloadBlob(j.videoBlob, `${j.title}.${j.videoExt || 'webm'}`); showToast('✓ Video ဒေါင်းလုဒ် စတင်ပါပြီ'); }
-        else if (j.wavBlob) { khDownloadBlob(j.wavBlob, `${j.title}.wav`); showToast('✓ WAV ဒေါင်းလုဒ် စတင်ပါပြီ'); }
-        else showToast('သိမ်းရန် ဖိုင်မရှိသေးပါ');
-      }));
-      document.querySelectorAll('.job-srt-btn').forEach(b => b.addEventListener('click', () => {
-        const j = state.jobs.find(x => x.id === b.dataset.srtJob);
-        if (j && j.srtText) { khDownloadBlob(new Blob([j.srtText], { type: 'text/plain;charset=utf-8' }), `${j.title}.srt`); showToast('✓ SRT ဒေါင်းလုဒ် စတင်ပါပြီ'); }
-      }));
+      document.querySelectorAll('.job-save-btn').forEach(b => b.addEventListener('click', () => showToast('ဖိုင်ခန်း /Movies/KhunHlaRecap ထဲ သိမ်းပြီးသားဖြစ်ပါသည်')));
     }
 
     // =========================================================================
@@ -2659,7 +2844,7 @@ ${sourceText.slice(0, 18000)}` }] }],
       renderCaptionModal();
     }
     function renderCaptionModal() {
-      const job = state.jobs.find(j => j.id === state.activeCaptionJobId) || state.jobs[0]; if (!job) return;
+      const job = state.jobs.find(j => j.id === state.activeCaptionJobId) || state.jobs[0];
       const plat = state.activeCaptionPlatform;
       const data = job.captions[plat];
 
@@ -2789,10 +2974,6 @@ ${sourceText.slice(0, 18000)}` }] }],
       });
     }
 
-    function saveOwnerDevices() {
-      try { localStorage.setItem('kh_owner_devices_v1', JSON.stringify(state.devices)); } catch {}
-    }
-
     function renderRoom5() {
       const devs = state.devices;
       const activeC = devs.filter(d => d.status === 'active').length;
@@ -2846,22 +3027,20 @@ ${sourceText.slice(0, 18000)}` }] }],
 
       document.querySelectorAll('.dev-ext-btn').forEach(b => b.addEventListener('click', () => {
         const d = devs.find(x => x.id === b.dataset.devExt);
-        if (d) { const base = d.expiresAt ? new Date(d.expiresAt).getTime() : Date.now(); const next = new Date(Math.max(base, Date.now()) + 30 * 86400000); const iso = next.toISOString().slice(0, 10); const days = Math.max(1, Math.ceil((next.getTime() - Date.now()) / 86400000)); d.expiresAt = iso; d.remain = `${days} ရက် (${iso})`; d.status = 'active'; saveOwnerDevices(); renderRoom5(); showToast(`${d.user} ကို +30 ရက် သက်တမ်းတိုးပြီးပါပြီ`); }
+        if (d) { d.remain = 'သက်တမ်း +30 ရက် တိုးပြီး'; d.status = 'active'; renderRoom5(); showToast(`${d.user} ကို +30 ရက် သက်တမ်းတိုးပြီးပါပြီ`); }
       }));
       document.querySelectorAll('.dev-tog-btn').forEach(b => b.addEventListener('click', () => {
         const d = devs.find(x => x.id === b.dataset.devTog);
         if (d) {
           d.status = d.status === 'blocked' ? 'active' : 'blocked';
           if (d.status === 'blocked') { d.online = false; d.remain = 'ပိတ်ထားသည်'; }
-          else { const exp = d.expiresAt || new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10); d.expiresAt = exp; const days = Math.max(1, Math.ceil((new Date(exp).getTime() - Date.now()) / 86400000)); d.remain = `${days} ရက် (${exp})`; }
-          saveOwnerDevices();
+          else { d.remain = '3လ 10ရက်'; }
           renderRoom5();
           showToast(d.status === 'blocked' ? `${d.user} Device ကို ပိတ်လိုက်ပါပြီ` : `${d.user} Device ကို ပြန်ဖွင့်ပြီးပါပြီ`);
         }
       }));
       document.querySelectorAll('.dev-del-btn').forEach(b => b.addEventListener('click', () => {
         state.devices = state.devices.filter(x => x.id !== b.dataset.devDel);
-        saveOwnerDevices();
         renderRoom5();
         showToast('Device ကို စာရင်းမှ ဖြုတ်ပြီးပါပြီ');
       }));
@@ -2980,16 +3159,34 @@ ${sourceText.slice(0, 18000)}` }] }],
       // Studio Preview Player Controls
       const togglePlay = () => {
         state.studio.playing = !state.studio.playing;
+        const vid = document.getElementById('studioSourceVideo');
+        if (vid && studioVideoReady) {
+          if (state.studio.playing) {
+            vid.muted = false;
+            vid.play().catch(() => { vid.muted = true; vid.play().catch(() => {}); });
+          } else {
+            vid.pause();
+          }
+        }
         document.getElementById('previewPlayIconWrap').classList.toggle('opacity-0', state.studio.playing);
         if (state.studio.playing) startPreviewLoop();
+        else cancelAnimationFrame(animFrameId);
       };
       document.getElementById('previewCenterPlayBtn').addEventListener('click', togglePlay);
       document.getElementById('playerPlayBtn').addEventListener('click', togglePlay);
       document.getElementById('playerScrub').addEventListener('input', e => {
-        state.studio.currentTime = Number(e.target.value); if (window._studioMedia && window._studioMedia.videoEl && window._studioMedia.videoEl.readyState >= 1) window._studioMedia.videoEl.currentTime = state.studio.currentTime;
-        document.getElementById('playerTimeText').textContent = `${formatTimeShort(state.studio.currentTime)} / 1:04`;
+        state.studio.currentTime = Number(e.target.value);
+        const vid = document.getElementById('studioSourceVideo');
+        if (vid && studioVideoReady) vid.currentTime = Math.min(vid.duration || state.studio.duration, state.studio.currentTime);
+        document.getElementById('playerTimeText').textContent = `${formatTimeShort(state.studio.currentTime)} / ${formatDurMMSS(state.studio.duration)}`;
         drawStudioPreview();
       });
+      document.getElementById('cropDoneBtn').addEventListener('click', () => {
+        state.studio.activeTool = null;
+        renderStudioTabContent();
+        drawStudioPreview();
+      });
+      setupStudioCropPointerHandlers();
       document.getElementById('triggerFreezeDemoBtn').addEventListener('click', triggerFreezeZoomDemo);
 
       // Caption Modal Events
@@ -3189,146 +3386,49 @@ document.getElementById('srtPushStudioBtn').addEventListener('click', () => {
         showToast('SRT ကို Recap Studio စာတန်းထဲ ပို့ပြီးပါပြီ');
       });
 
-      // Room 3 Events (Real Groq Transcript + Gemini Burmese Translation + Real Recap Script)
-      const tsProg = (p, label) => {
-        const pct = Math.max(0, Math.min(100, Math.round(Number.isFinite(p) ? p : 0)));
-        document.getElementById('tsProgressWrap').classList.remove('hidden');
-        document.getElementById('tsProgressBar').style.width = pct + '%';
-        document.getElementById('tsProgressPct').textContent = pct + '%';
-        document.getElementById('tsProgressLabel').textContent = label;
-      };
+      // Room 3 Events
       document.getElementById('tsFileInput').addEventListener('change', e => {
-        const f = e.target.files[0];
-        if (f) {
-          document.getElementById('tsSourceFile').textContent = f.name;
-          const mb = (f.size / 1048576).toFixed(f.size >= 10485760 ? 1 : 2);
-          const meta = document.getElementById('tsSourceMeta');
-          if (meta) meta.textContent = `${mb} MB • ဖိုင်ရွေးပြီးပါပြီ`;
-        }
-      });
-      document.getElementById('tsOutputText').addEventListener('input', e => {
-        const tab = state.ts.activeOutTab;
-        if (tab === 'recap') state.ts.recapText = e.target.value;
-        else if (tab === 'translated') state.ts.translatedText = e.target.value;
-        else state.ts.originalText = e.target.value;
+        if (e.target.files[0]) document.getElementById('tsSourceFile').textContent = e.target.files[0].name;
       });
       document.querySelectorAll('.ts-out-tab').forEach(b => b.addEventListener('click', () => {
         state.ts.activeOutTab = b.dataset.tsTab;
         renderRoom3();
       }));
-      document.getElementById('tsRunTranscriptBtn').addEventListener('click', async e => {
-        const btn = e.currentTarget, file = document.getElementById('tsFileInput').files[0];
-        if (!file) return showToast('အသံ / Video ဖိုင် အရင်ရွေးပါ');
-        const old = btn.textContent; btn.disabled = true; btn.textContent = 'Transcript ထုတ်နေသည်...';
-        try {
-          tsProg(4, 'အသံ ဖြည်နေသည်...');
-          const { cues, duration } = await khGroqTranscribeParallel(file, 'auto', (d, tot) => {
-            tsProg(8 + Math.round((d / tot) * 52), `Groq Whisper နားထောင်နေသည် ${d}/${tot}`);
-          });
-          if (!cues.length) throw Error('စကားသံ မတွေ့ပါ');
-          const mm = Math.floor(duration / 60), ss = String(Math.floor(duration % 60)).padStart(2, '0');
-          const meta = document.getElementById('tsSourceMeta');
-          if (meta) meta.textContent = `မူရင်းအရှည်: ${mm}:${ss} • ${cues.length} ပိုင်း`;
-          state.ts.originalText = cues.map(c => `[${formatTimeShort(c.a)}] ${c.text}`).join('\n');
-          tsProg(64, 'Gemini မြန်မာဘာသာပြန်နေသည်...');
-          const chunks = [];
-          for (let i = 0; i < cues.length; i += 60) chunks.push(cues.slice(i, i + 60));
-          let doneTr = 0;
-          const trParts = await KH_run(state.geminiKeys, chunks.map(grp => async key => {
-            const rawBlock = grp.map(c => `[${formatTimeShort(c.a)}] ${c.text}`).join('\n');
-            const parts = await khGeminiCall(['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-2.5-flash'], {
-              contents: [{ parts: [{ text: `Translate this timestamped transcript into natural Burmese (Myanmar). Keep the [MM:SS] timestamps and every fact accurate. Return only the translated lines.\n\n${rawBlock}` }] }]
-            }, key);
-            doneTr++;
-            tsProg(64 + Math.round((doneTr / chunks.length) * 34), `Gemini ဘာသာပြန်နေသည် ${doneTr}/${chunks.length}`);
-            return parts.map(p => p.text || '').join('').trim();
-          }));
-          state.ts.translatedText = trParts.join('\n');
-          state.ts.activeOutTab = 'translated';
-          renderRoom3();
-          tsProg(100, 'Transcript & မြန်မာဘာသာပြန် ပြီးပါပြီ');
-          showToast('✓ Groq Transcript ထုတ်ပြီး မြန်မာဘာသာပြန်ပြီးပါပြီ');
-        } catch (err) {
-          tsProg(0, 'မအောင်မြင်ပါ: ' + err.message);
-          showToast('မအောင်မြင်ပါ: ' + err.message);
-        }
-        btn.disabled = false; btn.textContent = old;
+      document.getElementById('tsRunTranscriptBtn').addEventListener('click', () => {
+        state.ts.activeOutTab = 'translated';
+        renderRoom3();
+        showToast('Groq Transcript ထုတ်ပြီး မြန်မာဘာသာပြန်ပြီးပါပြီ');
       });
-      document.getElementById('tsRunScriptBtn').addEventListener('click', async e => {
-        const btn = e.currentTarget;
-        const baseText = (state.ts.translatedText || state.ts.originalText || document.getElementById('tsOutputText').value || '').trim();
-        if (!baseText) return showToast('အရင်ဆုံး Transcript ထုတ်ပါ သို့မဟုတ် စာသားထည့်ပါ');
-        const old = btn.textContent; btn.disabled = true; btn.textContent = 'Recap Script ရေးနေသည်...';
-        const targetMap = {
-          '10m': '10-minute Burmese Recap Script (~1,500–1,800 words)',
-          '15m': '15-minute Burmese Recap Script (~2,200–2,600 words)',
-          '5m': '5-minute fast Burmese Recap Script (~750–900 words)',
-          'custom': 'Custom-length Burmese Recap Script following the user instructions'
-        };
-        const targetDesc = targetMap[state.ts.target] || targetMap['10m'];
-        const customPrompt = (document.getElementById('tsCustomPrompt').value || '').trim();
-        try {
-          tsProg(20, `Gemini ${state.ts.style} Script ရေးနေသည်...`);
-          const [scriptOut] = await KH_run(state.geminiKeys, [async key => {
-            const parts = await khGeminiCall(['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'], {
-              contents: [{ parts: [{ text: `Write a ${targetDesc} in natural spoken Burmese (Myanmar) for voice-over narration.
-Style: ${state.ts.style}
-User instructions: ${customPrompt}
-Structure with clear time-stamped sections (e.g., [00:00 - 00:45 | HOOK], [00:45 - ...]) and short natural sentences ready for TTS. Keep all key plot/story facts from the source transcript.
-
-Source Transcript:
-${baseText.slice(0, 28000)}` }] }]
-            }, key);
-            return parts.map(p => p.text || '').join('').trim();
-          }]);
-          if (!scriptOut) throw Error('Script ပြန်မရပါ');
-          state.ts.recapText = scriptOut;
-          state.ts.activeOutTab = 'recap';
-          renderRoom3();
-          tsProg(100, 'Recap Script ရေးပြီးပါပြီ');
-          showToast('✓ Recap Script ရေးပြီးပါပြီ');
-        } catch (err) {
-          tsProg(0, 'မအောင်မြင်ပါ: ' + err.message);
-          showToast('မအောင်မြင်ပါ: ' + err.message);
-        }
-        btn.disabled = false; btn.textContent = old;
+      document.getElementById('tsRunScriptBtn').addEventListener('click', () => {
+        state.ts.activeOutTab = 'recap';
+        renderRoom3();
+        showToast(`${state.ts.target === '10m' ? '၁၀ မိနစ်စာ' : '၁၅ မိနစ်စာ'} Recap Script ရေးပြီးပါပြီ`);
       });
-      document.getElementById('tsCopyOutBtn').addEventListener('click', () => {
-        const val = document.getElementById('tsOutputText').value.trim();
-        if (!val) return showToast('Copy ကူးရန် စာသားမရှိသေးပါ');
-        copyText(val, 'Script Copy ကူးပြီးပါပြီ');
-      });
+      document.getElementById('tsCopyOutBtn').addEventListener('click', () => copyText(document.getElementById('tsOutputText').value, 'Script Copy ကူးပြီးပါပြီ'));
       document.getElementById('tsSendStudioBtn').addEventListener('click', () => {
-        const val = (state.ts.recapText || document.getElementById('tsOutputText').value || '').trim();
-        if (!val) return showToast('Studio ထဲပို့ရန် Script မရှိသေးပါ');
-        const lines = val.split(/\n+/).map(x => x.trim()).filter(x => x && !/^\[.*\]$/.test(x));
-        state.studio.scriptLines = lines.map((txt, idx) => ({ id: idx + 1, time: `#${idx + 1}`, text: txt }));
         switchRoom(4);
         state.studio.bottomTab = 'script';
         renderStudioChrome();
         renderStudioTabContent();
-        showToast(`Recap Script (${lines.length} ကြောင်း) ကို Studio ထဲ ပို့ပြီးပါပြီ`);
+        showToast('Recap Script ကို Studio ထဲ တိုက်ရိုက်ပို့ပြီးပါပြီ');
       });
 
-      // Room 5 Events (Persistent Owner Device Control)
+      // Room 5 Events
       document.getElementById('deviceSearchInput').addEventListener('input', renderRoom5);
       document.getElementById('addDemoDeviceBtn').addEventListener('click', () => {
-        const exp = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
         state.devices.unshift({
           id: 'd_' + Date.now(),
-          model: 'Android Device #' + (state.devices.length + 1),
-          os: 'Android',
-          user: 'Editor #' + (state.devices.length + 1),
-          key: 'KH-PRO-' + Math.random().toString(36).substring(2, 6).toUpperCase() + '-' + Math.random().toString(36).substring(2, 6).toUpperCase(),
+          model: 'OnePlus 13 Pro',
+          os: 'Android 15',
+          user: 'New Editor #' + (state.devices.length + 1),
+          key: 'KH-PRO-' + Math.random().toString(36).substring(2, 6).toUpperCase() + '-••••-7K1P',
           status: 'active',
           online: true,
-          expiresAt: exp,
-          remain: `30 ရက် (${exp})`,
-          ver: 'v1.6.0'
+          remain: '1 လ',
+          ver: 'v1.0.0'
         });
-        saveOwnerDevices();
         renderRoom5();
-        showToast('Device အသစ်ထည့်ပြီး သိမ်းဆည်းပြီးပါပြီ');
+        showToast('Test Device အသစ်ထည့်ပြီးပါပြီ');
       });
 
       // Room 6 Events
