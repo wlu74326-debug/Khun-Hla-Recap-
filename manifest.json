@@ -1,0 +1,15 @@
+{
+  "name": "Khun Hla Recap",
+  "short_name": "KH Recap",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#090a0f",
+  "theme_color": "#f59e0b",
+  "icons": [
+    {
+      "src": "./kh-logo.jpg",
+      "sizes": "1024x1024",
+      "type": "image/jpeg"
+    }
+  ]
+}
