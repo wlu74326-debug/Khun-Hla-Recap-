@@ -1,4 +1,4 @@
-const C='kh-v5';
+const C='kh-v6';
 self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(clients.claim()));
 /* network first, so new uploads show at once; cache only for offline */

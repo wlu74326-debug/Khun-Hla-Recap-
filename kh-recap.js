@@ -112,6 +112,4 @@ const pos=e=>{const r=c.getBoundingClientRect();return{x:cl((e.clientX-r.left)/r
 function move(p){const s=open();if(s==='Blur')bp=p;else if(s==='စာတန်း')sub.y=cl(p.y,.08,.95);else if(s==='Freeze Zoom')zp=p;else if(s==='Crop'&&drag){const{o,nx,ny,p0}=drag;if(nx<0||ny<0){crop={...o,x:cl(o.x+p.x-p0.x,0,1-o.w),y:cl(o.y+p.y-p0.y,0,1-o.h)};return}const ax=nx?o.x:o.x+o.w,ay=ny?o.y:o.y+o.h;let w=cl(Math.abs(p.x-ax),.1,nx?1-ax:ax),h=cl(Math.abs(p.y-ay),.1,ny?1-ay:ay),r=val('khCr');if(r){const k=r*v.videoHeight/v.videoWidth;w=Math.min(w,h*k);h=w/k}crop={x:nx?ax:ax-w,y:ny?ay:ay-h,w,h}}}
 c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);const p=pos(e),near=(a,b)=>Math.abs(a-b)<.09;drag={p0:p,o:{...crop},nx:near(p.x,crop.x)?0:near(p.x,crop.x+crop.w)?1:-1,ny:near(p.y,crop.y)?0:near(p.y,crop.y+crop.h)?1:-1};move(p)};
 c.onpointermove=e=>drag&&move(pos(e));c.onpointerup=c.onpointercancel=()=>drag=null;
-/* The old Start button only played a fake progress bar */
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.textContent.trim()==='Start'){e.stopImmediatePropagation();e.preventDefault();showToastSafe('One Click နဲ့ video ထုတ်ခြင်းက အဆင့် ၆ မှာ ပါပါမယ်')}},true);
 window.KHR={video:v,canvas:c,draw,size,busy:false,get zoomPoint(){return zp}};requestAnimationFrame(loop)})();
