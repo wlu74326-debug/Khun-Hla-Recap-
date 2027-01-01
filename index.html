@@ -330,6 +330,25 @@
               <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-semibold shrink-0">Key မကုန် Preview</span>
             </div>
 
+            <!-- Gemini TTS Model Selector -->
+            <div class="min-w-0">
+              <label for="gvTtsModelBtn" class="text-[10px] text-slate-400 block mb-1">Gemini အသံ Model ရွေးချယ်ရန် (TTS)</label>
+              <select id="gvTtsModelSelect" class="hidden" aria-hidden="true">
+                <option value="auto" selected>Auto (အကုန်စမ်း)</option>
+                <option value="gemini-3.8-flash-tts">gemini-3.8-flash-tts</option>
+                <option value="gemini-3.8-flash-lite-tts">gemini-3.8-flash-lite-tts</option>
+                <option value="gemini-2.5-flash-preview-tts">gemini-2.5-flash-preview-tts</option>
+                <option value="gemini-2.5-pro-preview-tts">gemini-2.5-pro-preview-tts</option>
+              </select>
+              <button id="gvTtsModelBtn" type="button" class="w-full min-h-[40px] bg-gradient-to-r from-[#181b28] via-[#141724] to-[#111e2b] border border-emerald-500/35 hover:border-emerald-400/60 rounded-xl px-3 py-2 text-sm sm:text-xs font-bold text-slate-100 flex items-center justify-between gap-2 shadow-inner active:scale-[0.99] transition">
+                <span class="flex items-center gap-2 truncate">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+                  <span id="gvTtsModelLabel" class="truncate">Auto (အကုန်စမ်း)</span>
+                </span>
+                <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i>
+              </button>
+            </div>
+
             <input id="gvVoiceSearch" type="text" placeholder="အသံအမည် သို့မဟုတ် ပုံစံ ရှာရန်..." class="w-full px-3 py-2.5 rounded-xl bg-main border border-subtle text-sm sm:text-xs text-slate-100 focus:outline-none focus:border-amber-500/60" />
 
             <!-- Gender & Category Filter Pills -->
@@ -510,7 +529,20 @@
                 <button id="gvMorePromptsBtn" type="button" class="px-3 py-2 rounded-xl bg-violet-500/20 text-violet-300 border border-violet-500/40 text-xs font-bold shrink-0">More</button>
               </div>
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <select id="gvPolishLang" class="min-h-[36px] bg-surface border border-subtle rounded-lg px-2.5 py-1.5 text-xs text-slate-100">
+                <div class="flex flex-wrap items-center gap-1.5 flex-1 min-w-0">
+                  <select id="gvPolishModelSelect" class="hidden" aria-hidden="true">
+                    <option value="auto" selected>Auto (အကုန်စမ်း)</option>
+                    <option value="gemini-3.8-flash">gemini-3.8-flash</option>
+                    <option value="gemini-3.6-flash">gemini-3.6-flash</option>
+                    <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
+                    <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite</option>
+                    <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
+                  </select>
+                  <button id="gvPolishModelBtn" type="button" class="min-h-[36px] max-w-[175px] bg-surface border border-violet-500/40 hover:border-violet-400/70 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-100 flex items-center justify-between gap-1.5 shrink-0 active:scale-[0.99] transition">
+                    <span id="gvPolishModelLabel" class="truncate">Auto (အကုန်စမ်း)</span>
+                    <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-violet-400 shrink-0"></i>
+                  </button>
+                  <select id="gvPolishLang" class="min-h-[36px] bg-surface border border-subtle rounded-lg px-2.5 py-1.5 text-xs text-slate-100">
                   <option value="auto">Auto (အရင်းအတိုင်း)</option>
                   <option value="Burmese">မြန်မာ (Burmese)</option>
                   <option value="English">English</option>
@@ -519,6 +551,7 @@
                   <option value="Japanese">日本語 (Japanese)</option>
                   <option value="Korean">한국어 (Korean)</option>
                 </select>
+                </div>
                 <div class="flex items-center gap-3">
                   <button id="gvUndoPolishBtn" type="button" class="hidden px-2.5 py-1 rounded-lg bg-elevated border border-subtle text-[11px] text-amber-300 font-semibold">↩ မူလစာသား</button>
                   <label class="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer select-none">
@@ -737,6 +770,32 @@
             <button id="gvCloseChunkModal" type="button" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 font-bold shrink-0">✕</button>
           </div>
           <div id="gvChunkOptionGrid" class="p-3.5 grid grid-cols-2 gap-2.5"></div>
+        </div>
+      </div>
+    
+      <!-- Gemini TTS Model Picker Modal -->
+      <div id="gvTtsModelModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-end sm:items-center justify-center p-3">
+        <div class="w-full max-w-md rounded-2xl border border-emerald-500/35 shadow-2xl overflow-hidden" style="background: linear-gradient(155deg, #131c24 0%, #10131e 55%, #111c1a 100%);">
+          <div class="px-4 py-3.5 border-b border-white/10 flex items-center justify-between gap-2 bg-white/[0.02]">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 flex items-center justify-center shrink-0">
+                <i data-lucide="cpu" class="w-4 h-4"></i>
+              </span>
+              <div class="min-w-0">
+                <div class="text-sm font-bold text-slate-100 truncate">Gemini အသံ Model ရွေးချယ်ရန်</div>
+                <div class="text-[11px] text-slate-400 truncate">Script သီးသန့်ဖတ်မည့် TTS Model</div>
+              </div>
+            </div>
+            <button id="gvCloseTtsModelModal" type="button" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 font-bold shrink-0">✕</button>
+          </div>
+          <div id="gvTtsModelOptionList" class="p-3.5 space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- Gemini Script Model Picker Modal (matching reference screenshot) -->
+      <div id="gvPolishModelModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-3">
+        <div class="w-full max-w-sm rounded-2xl border border-amber-500/30 shadow-2xl overflow-hidden" style="background: #1b1d12;">
+          <div id="gvPolishModelOptionList" class="divide-y divide-white/10"></div>
         </div>
       </div>
     </section>
@@ -3575,12 +3634,153 @@ document.getElementById('gvUndoPolishBtn')?.addEventListener('click',()=>{
 
 // Keep gvCall(models,body,key) 100% compatible with Room 2 (optional 4th signal arg)
 async function gvCall(models,body,key,signal){let last;for(const m of models){const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(body),signal});if(r.ok)return(await r.json()).candidates?.[0]?.content?.parts||[];last=r.status;if(r.status!==404&&r.status!==400)break}throw Object.assign(Error('Gemini error '+last),{status:last})}
+
+// Room 1 Model Selectors (TTS & Script စီ)
+const GV_TTS_MODELS=[
+  {val:'auto',label:'Auto (အကုန်စမ်း)',sub:'အဆင်ပြေသည့် TTS Model အလိုအလျောက်ရွေးမည်'},
+  {val:'gemini-3.8-flash-tts',label:'gemini-3.8-flash-tts',sub:'အမြန်ဆုံးနှင့် အသံသဘာဝအကျဆုံး'},
+  {val:'gemini-3.8-flash-lite-tts',label:'gemini-3.8-flash-lite-tts',sub:'ပေါ့ပါးပြီး Quota သက်သာ'},
+  {val:'gemini-2.5-flash-preview-tts',label:'gemini-2.5-flash-preview-tts',sub:'တည်ငြိမ်သည့် 2.5 Flash TTS'},
+  {val:'gemini-2.5-pro-preview-tts',label:'gemini-2.5-pro-preview-tts',sub:'အရည်အသွေးအမြင့်ဆုံး 2.5 Pro TTS'}
+];
+const GV_TTS_AUTO_CHAIN=['gemini-3.8-flash-tts','gemini-3.8-flash-lite-tts','gemini-2.5-flash-preview-tts','gemini-2.5-pro-preview-tts'];
+
+const GV_POLISH_MODELS=[
+  {val:'auto',label:'Auto (အကုန်စမ်း)'},
+  {val:'gemini-3.8-flash',label:'gemini-3.8-flash'},
+  {val:'gemini-3.6-flash',label:'gemini-3.6-flash'},
+  {val:'gemini-3.5-flash-lite',label:'gemini-3.5-flash-lite'},
+  {val:'gemini-3.1-flash-lite',label:'gemini-3.1-flash-lite'},
+  {val:'gemini-2.5-flash-lite',label:'gemini-2.5-flash-lite'}
+];
+const GV_POLISH_AUTO_CHAIN=['gemini-3.8-flash','gemini-3.6-flash','gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-2.5-flash-lite','gemini-2.5-flash'];
+
+// Clean spoken script ONLY — never let Gemini TTS read tag words (<short pause>, [laughing], etc.) or prompt text aloud!
+function gvPrepareTtsText(raw){
+  return String(raw||'')
+    .replace(/<long\s*pause>/gi,'\n\n')
+    .replace(/<short\s*pause>/gi,' ... ')
+    .replace(/<[^>]+>/g,' ')
+    .replace(/\[[^\]]+\]/g,' ')
+    .replace(/[ \t]{2,}/g,' ')
+    .replace(/\n{3,}/g,'\n\n')
+    .trim();
+}
+
+// Dedicated Room 1 TTS caller: passes delivery instructions via systemInstruction ONLY (never inside spoken script text!)
+// If a preview TTS model rejects systemInstruction (400), retries cleanly with SCRIPT ONLY so English instructions are NEVER read aloud.
+async function gvCallTts(models,cleanScript,styleDirective,voice,key,signal){
+  let last=0,lastModel=models[0]||'';
+  for(const m of models){
+    lastModel=m;
+    const baseCfg={responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:voice}}}};
+    const url=`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`;
+    const headers={'Content-Type':'application/json','x-goog-api-key':key};
+    let r=await fetch(url,{method:'POST',headers,body:JSON.stringify({
+      systemInstruction:{parts:[{text:styleDirective}]},
+      contents:[{parts:[{text:cleanScript}]}],
+      generationConfig:baseCfg
+    }),signal});
+    if(r.status===400){
+      r=await fetch(url,{method:'POST',headers,body:JSON.stringify({
+        contents:[{parts:[{text:cleanScript}]}],
+        generationConfig:baseCfg
+      }),signal});
+    }
+    if(r.ok){
+      const j=await r.json();
+      return {parts:j.candidates?.[0]?.content?.parts||[],model:m};
+    }
+    last=r.status;
+    if(r.status!==404&&r.status!==400)break;
+  }
+  throw Object.assign(Error(`Gemini TTS (${lastModel}) error ${last}`),{status:last});
+}
+
+// Dedicated Room 1 Script-Organizer caller that returns {parts, model}
+async function gvCallWithModel(models,body,key,signal){
+  let last=0,lastModel=models[0]||'';
+  for(const m of models){
+    lastModel=m;
+    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(body),signal});
+    if(r.ok){
+      const j=await r.json();
+      return {parts:j.candidates?.[0]?.content?.parts||[],model:m};
+    }
+    last=r.status;
+    if(r.status!==404&&r.status!==400)break;
+  }
+  throw Object.assign(Error(`Gemini (${lastModel}) error ${last}`),{status:last});
+}
+
+// Init TTS Model Modal Picker
+(function initGvTtsModelPicker(){
+  const sel=document.getElementById('gvTtsModelSelect');
+  const lbl=document.getElementById('gvTtsModelLabel');
+  const modal=document.getElementById('gvTtsModelModal');
+  const list=document.getElementById('gvTtsModelOptionList');
+  if(!sel||!modal||!list)return;
+  try{const saved=localStorage.getItem('kh_gv_tts_model');if(saved&&GV_TTS_MODELS.some(o=>o.val===saved))sel.value=saved}catch{}
+  const sync=()=>{const f=GV_TTS_MODELS.find(o=>o.val===sel.value)||GV_TTS_MODELS[0];if(lbl)lbl.textContent=f.label};
+  const render=()=>{
+    list.innerHTML=GV_TTS_MODELS.map(o=>{
+      const act=o.val===sel.value;
+      return `<button type="button" data-tts-val="${o.val}" class="w-full text-left px-3.5 py-3 rounded-xl border transition flex items-center justify-between gap-3 ${act?'border-emerald-400/70 bg-emerald-500/15 text-emerald-200':'border-white/10 bg-white/[0.03] text-slate-200 hover:bg-white/[0.06]'}">
+        <div class="min-w-0">
+          <div class="text-sm font-bold truncate">${o.label}</div>
+          <div class="text-[11px] text-slate-400 truncate mt-0.5">${o.sub}</div>
+        </div>
+        <span class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${act?'border-emerald-400':'border-slate-500'}">${act?'<span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>':''}</span>
+      </button>`;
+    }).join('');
+    list.querySelectorAll('[data-tts-val]').forEach(b=>b.addEventListener('click',()=>{
+      sel.value=b.dataset.ttsVal;
+      try{localStorage.setItem('kh_gv_tts_model',sel.value)}catch{}
+      sync();modal.classList.add('hidden');
+      showToast(`TTS Model: ${sel.value}`);
+    }));
+  };
+  sync();
+  document.getElementById('gvTtsModelBtn')?.addEventListener('click',()=>{render();modal.classList.remove('hidden')});
+  document.getElementById('gvCloseTtsModelModal')?.addEventListener('click',()=>modal.classList.add('hidden'));
+  modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.add('hidden')});
+})();
+
+// Init Script စီ Gemini Model Modal Picker (radio list style matching 63424.jpg)
+(function initGvPolishModelPicker(){
+  const sel=document.getElementById('gvPolishModelSelect');
+  const lbl=document.getElementById('gvPolishModelLabel');
+  const modal=document.getElementById('gvPolishModelModal');
+  const list=document.getElementById('gvPolishModelOptionList');
+  if(!sel||!modal||!list)return;
+  try{const saved=localStorage.getItem('kh_gv_polish_model');if(saved&&GV_POLISH_MODELS.some(o=>o.val===saved))sel.value=saved}catch{}
+  const sync=()=>{const f=GV_POLISH_MODELS.find(o=>o.val===sel.value)||GV_POLISH_MODELS[0];if(lbl)lbl.textContent=f.label};
+  const render=()=>{
+    list.innerHTML=GV_POLISH_MODELS.map(o=>{
+      const act=o.val===sel.value;
+      return `<button type="button" data-pm-val="${o.val}" class="w-full px-5 py-4 flex items-center justify-between gap-3 text-left transition ${act?'bg-white/[0.06] text-amber-200':'text-slate-100 hover:bg-white/[0.04]'}">
+        <span class="text-base font-medium truncate">${o.label}</span>
+        <span class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${act?'border-lime-300':'border-slate-400'}">${act?'<span class="w-2.5 h-2.5 rounded-full bg-lime-300"></span>':''}</span>
+      </button>`;
+    }).join('');
+    list.querySelectorAll('[data-pm-val]').forEach(b=>b.addEventListener('click',()=>{
+      sel.value=b.dataset.pmVal;
+      try{localStorage.setItem('kh_gv_polish_model',sel.value)}catch{}
+      sync();modal.classList.add('hidden');
+      showToast(`Script Model: ${sel.value}`);
+    }));
+  };
+  sync();
+  document.getElementById('gvPolishModelBtn')?.addEventListener('click',()=>{render();modal.classList.remove('hidden')});
+  modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.add('hidden')});
+})();
+
 const gvChunks=(t,maxLen=2500)=>(t.match(/[^။.!?\n]+[။.!?\n]*/g)||[t]).reduce((m,p)=>{if(m.length&&(m.at(-1)+p).length<maxLen)m[m.length-1]+=p;else m.push(p);return m},[]).filter(x=>x.trim());
 function gvWav(pcm,rate){const h=new DataView(new ArrayBuffer(44)),w=(o,t)=>[...t].forEach((c,i)=>h.setUint8(o+i,c.charCodeAt(0)));w(0,'RIFF');h.setUint32(4,36+pcm.length,true);w(8,'WAVEfmt ');h.setUint32(16,16,true);h.setUint16(20,1,true);h.setUint16(22,1,true);h.setUint32(24,rate,true);h.setUint32(28,rate*2,true);h.setUint16(32,2,true);h.setUint16(34,16,true);w(36,'data');h.setUint32(40,pcm.length,true);return new Blob([h,pcm],{type:'audio/wav'})}
 const gvTime=t=>{const ms=Math.max(0,Math.round((Number.isFinite(t)?t:0)*1000));const h=Math.floor(ms/3600000),m=Math.floor((ms%3600000)/60000),sec=Math.floor((ms%60000)/1000),rem=ms%1000;return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')},${String(rem).padStart(3,'0')}`};
 const gvShortTime=t=>{const s=Math.max(0,Math.floor(Number.isFinite(t)?t:0));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
 const gvTriggerDownload=(blob,filename)=>{const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000)};
-const gvStripTags=t=>String(t||'').replace(/<(?:short|long)\s*pause>/gi,' ').replace(/\[[^\]]+\]/g,' ').replace(/\s+/g,' ').trim();
+const gvStripTags=t=>String(t||'').replace(/<(?:short|long)\s*pause>/gi,' ').replace(/<[^>]+>/g,' ').replace(/\[[^\]]+\]/g,' ').replace(/\s+/g,' ').trim();
 const gvSplitSrtCues=(a,b,text,maxLen)=>{
   const cleanText=gvStripTags(text);if(!cleanText)return[];
   const words=(typeof Intl!=='undefined'&&Intl.Segmenter)?[...new Intl.Segmenter(undefined,{granularity:'word'}).segment(cleanText)].map(x=>x.segment):cleanText.split(/(\s+)/);
@@ -3689,12 +3889,21 @@ document.getElementById('gvGenerateBtn').addEventListener('click',async e=>{
   const srtMaxLen=Number(document.getElementById('gvSrtLen')?.value)||26;
   const lang=document.getElementById('gvLangSelect')?.value||'my';
   const wantSrt=state.gv.mode!=='wav';
-  const note=`Read the following aloud naturally. Style: ${st.stylePrompt||st.label}. Emotion: ${em.prompt||em.label}. Intensity: ${pw}. Pace: ${state.gv.speed}x. Pitch shift: ${state.gv.pitch}%.${customNote?' Extra instruction: '+customNote+'.':''} Honor any <short pause>, <long pause>, or [vocal tags] expressively without reading the tag words aloud. Read only the text after the colon:\n`;
-  const parts=gvChunks(text,chunkSz),old=btn.innerHTML;
+  const selTts=document.getElementById('gvTtsModelSelect')?.value||'auto';
+  const ttsModels=selTts==='auto'?GV_TTS_AUTO_CHAIN:[selTts,...GV_TTS_AUTO_CHAIN.filter(m=>m!==selTts)];
+
+  // Delivery instruction sent strictly in systemInstruction (NEVER inside the spoken user text!)
+  const styleDirective=`You are a professional voice-over narrator. Deliver the user's text with this performance direction: Style: ${st.stylePrompt||st.label}. Emotion: ${em.prompt||em.label}. Vocal intensity: ${pw}. Speaking pace: ${state.gv.speed}x. Pitch feel: ${state.gv.pitch}%.${customNote?' Extra direction: '+customNote+'.':''} Speak ONLY the exact user text word-for-word. Never read these instructions, never explain, never add intro/outro, and treat "..." or blank lines as natural silent pauses.`;
+
+  const rawParts=gvChunks(text,chunkSz);
+  const cleanParts=rawParts.map(gvPrepareTtsText).filter(Boolean);
+  if(!cleanParts.length)return showToast('ဖတ်စရာ စာသား မတွေ့ပါ');
+
+  const old=btn.innerHTML;
   const wrap=document.getElementById('gvGenProgWrap'),lbl=document.getElementById('gvGenProgLabel'),meta=document.getElementById('gvGenProgMeta'),bar=document.getElementById('gvProgressBar'),cBtn=document.getElementById('gvCancelBtn');
   gvAbort=new AbortController();
   const t0=performance.now();
-  let curPct=0,curLabel=`${voice} ဖြင့် အသံထုတ်လုပ်နေသည်...`;
+  let curPct=0,curLabel=`${voice} (${selTts==='auto'?'Auto TTS':selTts}) အသံသွင်းနေသည်...`;
   const timer=setInterval(()=>{if(meta)meta.textContent=`${((performance.now()-t0)/1000).toFixed(1)}s • ${curPct}%`},200);
   const setProg=(p,l)=>{curPct=p;curLabel=l;if(lbl)lbl.textContent=l;if(bar)bar.style.width=`${p}%`;if(meta)meta.textContent=`${((performance.now()-t0)/1000).toFixed(1)}s • ${p}%`};
 
@@ -3702,14 +3911,15 @@ document.getElementById('gvGenerateBtn').addEventListener('click',async e=>{
   wrap?.classList.remove('hidden');cBtn?.classList.remove('hidden');setProg(2,curLabel);
 
   try{
-    let done=0;
-    const ttsWeight=wantSrt&&(state.groqKeys||[]).length?80:95;
-    const clips=await KH_run(state.geminiKeys,parts.map(t=>async key=>{
+    let done=0,usedTtsModel=selTts==='auto'?ttsModels[0]:selTts;
+    const ttsWeight=wantSrt&&(state.groqKeys||[]).length?76:95;
+    const clips=await KH_run(state.geminiKeys,cleanParts.map(cleanText=>async key=>{
       if(gvAbort.signal.aborted)throw Error('ရပ်တန့်လိုက်ပါပြီ');
-      const r=await gvCall(['gemini-3.8-flash-tts','gemini-2.5-flash-preview-tts'],{contents:[{parts:[{text:note+t}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:voice}}}}},key,gvAbort.signal);
-      const d=r.find(p=>p.inlineData)?.inlineData;
+      const res=await gvCallTts(ttsModels,cleanText,styleDirective,voice,key,gvAbort.signal);
+      usedTtsModel=res.model||usedTtsModel;
+      const d=res.parts.find(p=>p.inlineData)?.inlineData;
       if(!d||!d.data)throw Error('အသံ ပြန်မရပါ');
-      done++;setProg(Math.round(done/parts.length*ttsWeight),`${voice} ဖြင့် အသံထုတ်လုပ်နေသည် (${done}/${parts.length})...`);
+      done++;setProg(Math.round(done/cleanParts.length*ttsWeight),`${voice} • ${usedTtsModel} အသံသွင်းပြီး (${done}/${cleanParts.length})`);
       return d;
     }));
     const rate=Number(/rate=(\d+)/.exec(clips[0]?.mimeType||'')?.[1])||24000;
@@ -3727,48 +3937,59 @@ document.getElementById('gvGenerateBtn').addEventListener('click',async e=>{
       peaks.push(mx);
     }
 
+    // Step 2: Do NOT deliver immediately — send generated voice to Groq Whisper to auto-sync accurate SRT!
     let cues=[],srtSource='';
     if(wantSrt){
       if((state.groqKeys||[]).length&&!gvAbort.signal.aborted){
         try{
-          setProg(85,'Groq က အသံကို နားထောင်ပေးနေသည် (whisper-large-v3-turbo)...');
+          setProg(80,'Groq က အသံကို Auto နားထောင်ပြီး အချိန်ကိုက် SRT ခွဲနေသည် (whisper-large-v3)...');
           const segBytes=300*rate*2,nSeg=Math.max(1,Math.ceil(all.length/segBytes));
-          let gDone=0;
+          let gDone=0,usedWhisper='whisper-large-v3';
           const gRes=await KH_run(state.groqKeys,Array.from({length:nSeg},(_,i)=>async key=>{
             const slice=all.subarray(i*segBytes,(i+1)*segBytes);
-            const f=new FormData();
-            f.append('file',gvDownsampleTo16kWav(slice,rate),'a.wav');
-            f.append('model','whisper-large-v3-turbo');
-            f.append('response_format','verbose_json');
-            if(lang&&lang!=='auto')f.append('language',lang);
-            const r=await fetch('https://api.groq.com/openai/v1/audio/transcriptions',{method:'POST',headers:{Authorization:'Bearer '+key},body:f,signal:gvAbort.signal});
-            if(!r.ok)throw Object.assign(Error('Groq error '+r.status),{status:r.status});
-            const j=await r.json();
-            gDone++;setProg(85+Math.round(gDone/nSeg*13),`Groq Whisper ချိန်ညှိနေသည် (${gDone}/${nSeg})...`);
+            const wav16=gvDownsampleTo16kWav(slice,rate);
+            const wModels=['whisper-large-v3','whisper-large-v3-turbo'];
+            let j=null,lastSt=0;
+            for(const wm of wModels){
+              const f=new FormData();
+              f.append('file',wav16,'a.wav');
+              f.append('model',wm);
+              f.append('response_format','verbose_json');
+              if(lang&&lang!=='auto')f.append('language',lang);
+              const r=await fetch('https://api.groq.com/openai/v1/audio/transcriptions',{method:'POST',headers:{Authorization:'Bearer '+key},body:f,signal:gvAbort.signal});
+              if(r.ok){j=await r.json();usedWhisper=wm;break}
+              lastSt=r.status;
+              if(r.status!==404&&r.status!==400)break;
+            }
+            if(!j)throw Object.assign(Error('Groq error '+lastSt),{status:lastSt});
+            gDone++;setProg(80+Math.round(gDone/nSeg*18),`Groq Whisper (${usedWhisper}) SRT ခွဲနေသည် (${gDone}/${nSeg})...`);
             return(j.segments||[]).map(q=>{const a=i*300+(Number(q.start)||0),b=Math.max(a+0.1,i*300+(Number(q.end)||0));return{a,b,text:String(q.text||'').trim()}});
           }));
           const rawCues=gRes.flat().filter(c=>c.text);
-          if(rawCues.length){cues=rawCues.flatMap(c=>gvSplitSrtCues(c.a,c.b,c.text,srtMaxLen));srtSource='Groq Whisper'}
+          if(rawCues.length){cues=rawCues.flatMap(c=>gvSplitSrtCues(c.a,c.b,c.text,srtMaxLen));srtSource=`Groq ${usedWhisper}`}
         }catch(gErr){
           if(gvAbort.signal.aborted)throw gErr;
+          showToast('Groq Whisper မအောင်မြင်၍ Auto Timing ဖြင့် တွက်ထားပါသည်');
         }
+      }else if(!((state.groqKeys||[]).length)){
+        showToast('Groq Key မရှိသေး၍ Auto Timing ဖြင့် SRT ခွဲထားပါသည်');
       }
       if(!cues.length){
         let at=0;
         pcms.forEach((p,i)=>{
           const dur=p.length/2/rate;
-          const clean=gvStripTags(parts[i]);
+          const clean=gvStripTags(cleanParts[i]);
           const sent=(clean.match(/[^။.!?\n]+[။.!?]*/g)||[clean]).map(x=>x.trim()).filter(Boolean);
           const tot=sent.join('').length||1;
           sent.forEach(x=>{const d=dur*x.length/tot;cues.push(...gvSplitSrtCues(at,at+d,x,srtMaxLen));at+=d});
         });
-        srtSource='Auto Timing';
+        srtSource=(state.groqKeys||[]).length?'Auto Timing (Groq မရ)':'Auto Timing (Groq Key မရှိ)';
       }
     }
 
     const elapsed=((performance.now()-t0)/1000).toFixed(1);
     state.gv.srtOffset=0;
-    gvOut={wav:wavBlob,cues,peaks,voice,rate,duration:totalDur,elapsed,srtSource};
+    gvOut={wav:wavBlob,cues,peaks,voice,rate,duration:totalDur,elapsed,srtSource,ttsModel:usedTtsModel};
     gvAudio.pause();
     if(gvAudioUrl)URL.revokeObjectURL(gvAudioUrl);
     gvAudioUrl=URL.createObjectURL(gvOut.wav);
@@ -3782,7 +4003,7 @@ document.getElementById('gvGenerateBtn').addEventListener('click',async e=>{
     window._gvOutputAudio=gvAudio;
 
     const sizeLabel=wavBlob.size>=1024*1024?`${(wavBlob.size/(1024*1024)).toFixed(2)} MB`:`${Math.max(1,Math.round(wavBlob.size/1024))} KB`;
-    document.getElementById('gvResultMeta').textContent=`${voice} • ${(rate/1000).toFixed(0)}kHz${srtSource?' • SRT: '+srtSource:''}`;
+    document.getElementById('gvResultMeta').textContent=`${voice} • ${usedTtsModel} • ${(rate/1000).toFixed(0)}kHz${srtSource?' • SRT: '+srtSource:''}`;
     document.getElementById('gvMetricsRow').innerHTML=`
       <span class="px-2.5 py-1 rounded-lg bg-main border border-subtle text-emerald-300">⏱ အသံကြာချိန်: ${gvShortTime(totalDur)}</span>
       <span class="px-2.5 py-1 rounded-lg bg-main border border-subtle text-sky-300">⚡ ထုတ်လုပ်ကြာချိန်: ${elapsed}s</span>
@@ -3830,26 +4051,38 @@ document.getElementById('gvPolish').addEventListener('click',async e=>{
   if(!t)return showToast('စာ အရင်ရိုက်ပါ');
   const oldHtml=btn.innerHTML,wrap=document.getElementById('gvPolishProgWrap'),lbl=document.getElementById('gvPolishProgLabel'),meta=document.getElementById('gvPolishProgMeta'),bar=document.getElementById('gvPolishProgBar');
   const custom=(document.getElementById('gvPolishPrompt')?.value||'').trim();
+  const customNote=(document.getElementById('gvCustomNote')?.value||'').trim();
   const targetLang=document.getElementById('gvPolishLang')?.value||'auto';
   const addTags=!!document.getElementById('gvPolishAddTags')?.checked;
+  const selPm=document.getElementById('gvPolishModelSelect')?.value||'auto';
+  const pmModels=selPm==='auto'?GV_POLISH_AUTO_CHAIN:[selPm,...GV_POLISH_AUTO_CHAIN.filter(m=>m!==selPm)];
   const em=LEGACY_EMOTIONS.find(x=>x.id===state.gv.emotionId)||LEGACY_EMOTIONS[0];
   const st=LEGACY_CONTENT_MODES.find(x=>x.id===state.gv.styleId)||LEGACY_CONTENT_MODES[0];
+  const pw=GV_INTENSITIES[state.gv.intensityIdx]||'ပုံမှန်';
   const langRule=targetLang==='auto'?'Keep the same language as the input.':'Translate and write in natural '+targetLang+'.';
-  const tagRule=addTags?'Insert <short pause> and <long pause> naturally between dramatic beats where a narrator should pause.':'Do not insert any pause tags or bracket tags.';
-  const promptText=`Rewrite this script for natural voice-over narration. Style: ${st.label}. Mood: ${em.label}. ${langRule} ${tagRule} ${custom?'Extra instruction: '+custom:''} Keep every fact accurate. Short natural spoken sentences. Return ONLY the final script text.\n\n${t}`;
+  const tagRule=addTags?'Insert <short pause> and <long pause> naturally between beats so the narrator pauses properly (these tags will be converted into silent pauses automatically before audio generation).':'Do not insert any pause tags, angle-bracket tags, or square-bracket tags.';
+  const promptText=`Rewrite this script strictly for voice-over narration matching ALL 4 selected delivery settings:
+1. Content Style: ${st.label} (${st.stylePrompt||st.label})
+2. Emotion / Mood: ${em.label} (${em.prompt||em.label})
+3. Vocal Intensity: ${pw}
+4. Speed & Pitch feel: ${state.gv.speed}x speed, ${state.gv.pitch}% pitch
+${customNote?'Extra delivery note: '+customNote+'\n':''}${custom?'User script instruction: '+custom+'\n':''}${langRule}
+${tagRule}
+Keep every fact accurate. Use short natural spoken sentences. Return ONLY the final script text with no explanations or markdown fences.\n\n${t}`;
   const t0=performance.now();
   const timer=setInterval(()=>{if(meta)meta.textContent=`${((performance.now()-t0)/1000).toFixed(1)}s`},150);
   btn.disabled=true;btn.textContent='✨ Script စီနေပါသည်...';
-  wrap?.classList.remove('hidden');if(lbl)lbl.textContent='Gemini ဖြင့် Script စီနေပါသည်...';if(bar)bar.style.width='40%';
+  wrap?.classList.remove('hidden');if(lbl)lbl.textContent=`Script စီနေပါသည် (${selPm==='auto'?'Auto':selPm})...`;if(bar)bar.style.width='40%';
   try{
     gvPrePolishText=t;
-    const[out]=await KH_run(state.geminiKeys,[async key=>(await gvCall(['gemini-3.5-flash-lite','gemini-3.8-flash','gemini-2.5-flash'],{contents:[{parts:[{text:promptText}]}]},key)).map(p=>p.text||'').join('').trim()]);
+    const[res]=await KH_run(state.geminiKeys,[async key=>gvCallWithModel(pmModels,{contents:[{parts:[{text:promptText}]}]},key)]);
+    const out=(res?.parts||[]).map(p=>p.text||'').join('').trim().replace(/^```[a-z]*\s*/i,'').replace(/\s*```$/,'').trim();
     const sec=((performance.now()-t0)/1000).toFixed(1);
     if(out){
       box.value=out;updateGvCharCount();
       document.getElementById('gvUndoPolishBtn')?.classList.remove('hidden');
-      if(bar)bar.style.width='100%';if(lbl)lbl.textContent=`✓ Script စီပြီးပါပြီ (${sec} စက္ကန့်)`;if(meta)meta.textContent=`${sec}s • 100%`;
-      showToast(`✓ Script စီပြီးပါပြီ (${sec} စက္ကန့်)`);
+      if(bar)bar.style.width='100%';if(lbl)lbl.textContent=`✓ Script စီပြီးပါပြီ (${res.model} • ${sec}s)`;if(meta)meta.textContent=`${sec}s • 100%`;
+      showToast(`✓ Script စီပြီးပါပြီ (${res.model})`);
     }else{showToast('Script ပြန်မရပါ')}
   }catch(err){
     if(bar)bar.style.width='0%';if(lbl)lbl.textContent='မအောင်မြင်ပါ: '+err.message;
