@@ -334,7 +334,13 @@
           <h2 class="text-lg font-bold">1. Gemini Voice Studio</h2>
           <p class="text-xs text-slate-400">Gemini အသံ ၃၀ • စတိုင် ၁၅ • ခံစားချက် ၁၉ • Vocal Tags ၁၇ • Live Sync WAV + SRT</p>
         </div>
-        <span id="gvSelectedVoiceBadge" class="px-2.5 py-1 rounded-lg accent-soft accent-text border accent-border text-xs font-bold shrink-0">Kore • အမျိုးသမီး</span>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span id="gvSelectedVoiceBadge" class="px-2.5 py-1 rounded-lg accent-soft accent-text border accent-border text-xs font-bold shrink-0">Kore • အမျိုးသမီး</span>
+          <button id="gvSettingsBtn" type="button" title="သိမ်းထားသော ဖိုင်များနှင့် Setting" class="min-h-[32px] px-2.5 py-1 rounded-lg bg-surface hover:bg-elevated border border-subtle text-slate-200 text-xs font-bold flex items-center gap-1 active:scale-95 transition shrink-0">
+            <i data-lucide="settings" class="w-3.5 h-3.5 accent-text"></i>
+            <span>Setting</span>
+          </button>
+        </div>
       </div>
 
       <!-- Room 1: 3-Page Phone Screen Swipe Navigation Bar (1 → 2 → 3) -->
@@ -537,17 +543,18 @@
                 <label for="gvChunkPickerBtn" class="text-[10px] text-slate-400 block mb-1">Chunk အရွယ်အစား (၆ မျိုး)</label>
                 <div class="flex gap-1.5">
                   <select id="gvChunkSize" class="hidden" aria-hidden="true">
+                    <option value="auto" selected>Auto Parallel (အမြန်ဆုံး)</option>
+                    <option value="600">Chunk: 600 (Parallel)</option>
                     <option value="900">Chunk: 900</option>
                     <option value="1500">Chunk: 1,500</option>
                     <option value="2000">Chunk: 2,000</option>
-                    <option value="2500" selected>Chunk: 2,500</option>
-                    <option value="3000">Chunk: 3,000</option>
+                    <option value="2500">Chunk: 2,500</option>
                     <option value="3500">Chunk: 3,500</option>
                   </select>
                   <button id="gvChunkPickerBtn" type="button" class="flex-1 min-w-0 min-h-[40px] bg-gradient-to-r from-[#181b28] via-[#141724] to-[#1e1912] border border-amber-500/35 hover:border-amber-400/60 rounded-xl px-2.5 py-2 text-sm sm:text-xs font-bold text-slate-100 flex items-center justify-between gap-1.5 shadow-inner active:scale-[0.99] transition">
                     <span class="flex items-center gap-1.5 truncate">
                       <span class="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"></span>
-                      <span id="gvChunkPickerLabel" class="truncate">Chunk: 2,500</span>
+                      <span id="gvChunkPickerLabel" class="truncate">Auto Parallel (အမြန်ဆုံး)</span>
                     </span>
                     <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
                   </button>
@@ -578,7 +585,7 @@
 
             <!-- Gemini Script Organizer Sub-card -->
             <div class="bg-main border border-subtle rounded-xl p-3 space-y-2.5">
-              <div class="text-[11px] text-slate-300 font-semibold">✨ Gemini ဖြင့် Script စီမည် (သဘာဝကျအောင် စီပေး / ဘာသာပြန် / Tag ထည့်)</div>
+              <div class="text-[11px] text-slate-300 font-semibold">✨ Gemini ဖြင့် Script စီမည် (မူလစာ မပြင်ဘဲ အဖြတ်အတောက် / Pause ပဲ စီမည်)</div>
               <div class="flex gap-1.5">
                 <input id="gvPolishPrompt" type="text" placeholder="Gemini စာစီရန် စိတ်ကြိုက်ခိုင်းစေပါ (ဥပမာ - သတင်းစတိုင်...)" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-surface border border-subtle text-sm sm:text-xs text-slate-100 focus:outline-none focus:border-amber-500/60" />
                 <button id="gvMorePromptsBtn" type="button" class="px-3 py-2 rounded-xl bg-violet-500/20 text-violet-300 border border-violet-500/40 text-xs font-bold shrink-0">More</button>
@@ -856,6 +863,46 @@
       <div id="gvPolishModelModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-3">
         <div class="w-full max-w-sm rounded-2xl border border-amber-500/30 shadow-2xl overflow-hidden" style="background: #1b1d12;">
           <div id="gvPolishModelOptionList" class="divide-y divide-white/10"></div>
+        </div>
+      </div>
+
+      <!-- Room 1 Settings & 48-Hour Auto-Save Vault Modal (hidden unless Setting button is tapped) -->
+      <div id="gvSettingsModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-end sm:items-center justify-center p-3">
+        <div class="w-full max-w-md max-h-[86vh] rounded-2xl border border-amber-500/35 shadow-2xl flex flex-col overflow-hidden" style="background: linear-gradient(155deg, #171b2a 0%, #10131e 55%, #191612 100%);">
+          <div class="px-4 py-3.5 border-b border-white/10 flex items-center justify-between gap-2 bg-white/[0.02] shrink-0">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-8 h-8 rounded-xl accent-soft border accent-border accent-text flex items-center justify-center shrink-0">
+                <i data-lucide="settings" class="w-4 h-4"></i>
+              </span>
+              <div class="min-w-0">
+                <div class="text-sm font-bold text-slate-100 truncate">Room 1 Setting • သိမ်းထားသော ဖိုင်များ</div>
+                <div class="text-[11px] text-slate-400 truncate">ထုတ်ပြီးသမျှ WAV + SRT ကို ၂ ရက် (48 နာရီ) Auto သိမ်းပေးမည်</div>
+              </div>
+            </div>
+            <button id="gvCloseSettingsModal" type="button" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 font-bold shrink-0">✕</button>
+          </div>
+          <div class="p-3.5 space-y-3 overflow-y-auto flex-1">
+            <!-- 48h Auto-Save Toggle -->
+            <div class="bg-main border border-subtle rounded-xl p-3 flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-100">၂ ရက်တိတိ (48h) Auto သိမ်းမည်</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">၄၈ နာရီပြည့်ပါက ဖိုင်ဟောင်းများကို အလိုအလျောက် ဖျက်ပေးမည်</div>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                <input id="gvAutoSaveToggle" type="checkbox" checked class="sr-only peer" />
+                <span class="w-11 h-6 bg-slate-700 rounded-full peer peer-checked:bg-emerald-500 transition relative after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></span>
+              </label>
+            </div>
+
+            <!-- Storage Summary + Clear All -->
+            <div class="flex items-center justify-between gap-2 text-[11px]">
+              <span id="gvVaultSummary" class="text-slate-300 font-semibold truncate">သိမ်းထားသော ဖိုင်: 0 ဖိုင်</span>
+              <button id="gvVaultClearAllBtn" type="button" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30 font-semibold shrink-0 hover:bg-rose-500/25">အကုန်ဖျက်မည်</button>
+            </div>
+
+            <!-- Saved Files List -->
+            <div id="gvVaultList" class="space-y-2"></div>
+          </div>
         </div>
       </div>
     </section>
@@ -2968,14 +3015,17 @@ if(left)throw fatal||Error('Key အားလုံး အသုံးမပြ�
 
     function updateGvCharCount() {
       const txt = document.getElementById('gvScriptInput')?.value || '';
-      const chunkSz = Number(document.getElementById('gvChunkSize')?.value) || 2500;
+      const rawVal = document.getElementById('gvChunkSize')?.value || 'auto';
+      const isAuto = rawVal === 'auto';
+      const chunkSz = isAuto ? 2400 : (Number(rawVal) || 2400);
       const chunks = txt.trim() ? Math.max(1, Math.ceil(txt.trim().length / chunkSz)) : 0;
+      const labelTxt = isAuto ? 'Auto (Key အသက်သာဆုံး)' : `Chunk: ${chunkSz.toLocaleString()}`;
       const cEl = document.getElementById('gvCharCount');
       if (cEl) cEl.textContent = `${txt.length.toLocaleString()} / 50,000`;
       const sEl = document.getElementById('gvStatsSummary');
-      if (sEl) sEl.textContent = `• အပိုင်း ${chunks} ပိုင်း (Chunk: ${chunkSz.toLocaleString()})`;
+      if (sEl) sEl.textContent = `• အပိုင်း ${chunks} ပိုင်း (${labelTxt})`;
       const pLbl = document.getElementById('gvChunkPickerLabel');
-      if (pLbl) pLbl.textContent = `Chunk: ${chunkSz.toLocaleString()}`;
+      if (pLbl) pLbl.textContent = labelTxt;
     }
 
     function renderRoom2() {
@@ -3270,7 +3320,9 @@ if(left)throw fatal||Error('Key အားလုံး အသုံးမပြ�
         state.gv.speed = Number(e.target.value);
         const tag = state.gv.speed < 0.95 ? 'နှေး' : (state.gv.speed > 1.1 ? 'သွက်' : 'ပုံမှန်');
         document.getElementById('gvSpeedVal').textContent = `${state.gv.speed.toFixed(2)}x (${tag})`;
-        if (window._gvOutputAudio) window._gvOutputAudio.playbackRate = state.gv.speed;
+        if (window._gvOutputAudio) {
+          window._gvOutputAudio.playbackRate = gvOut ? Math.max(0.5, Math.min(2, state.gv.speed / (gvOut.speedApplied || 1))) : state.gv.speed;
+        }
         if (typeof window._renderGvSpeedPresets === 'function') window._renderGvSpeedPresets();
       });
       document.getElementById('gvPitchRange').addEventListener('input', e => {
@@ -3316,14 +3368,36 @@ const LEGACY_EMOTIONS = [
       { id: 'sarcastic', label: 'ရွဲ့စောင်း/ထေ့ငေါ့', emoji: '😏', prompt: 'sarcastic, wry, teasing amused tone with sharp dry wit' }
     ];
 const VOICE_INTENSITIES = ['အပျော့', 'ပုံမှန်', 'အပြင်း', 'အမြင့်ဆုံး'];
-let gvOut=null,gvAudio=new Audio(),gvAudioUrl=null,gvPreviewAudio=null,gvAbort=null,gvPrePolishText=null;
+let gvOut=null,gvAudio=new Audio(),gvAudioUrl=null,gvPreviewAudio=null,gvVaultAudio=null,gvVaultAudioUrl=null,gvVaultPlayingId=null,gvAbort=null,gvPrePolishText=null,gvIsGenerating=false;
 window._gvOutputAudio=gvAudio;
+function gvStopAllAudio(resetTime=false){
+  try{if(gvPreviewAudio){gvPreviewAudio.pause();if(resetTime)gvPreviewAudio.currentTime=0}}catch{}
+  try{if(gvAudio){gvAudio.pause();if(resetTime)gvAudio.currentTime=0}}catch{}
+  try{if(gvVaultAudio){gvVaultAudio.pause();if(resetTime)gvVaultAudio.currentTime=0}}catch{}
+  if(resetTime){gvVaultPlayingId=null}
+  if(typeof gvSyncPlayerUI==='function'){try{gvSyncPlayerUI()}catch{}}
+  if(typeof gvSyncVaultPlayBtns==='function'){try{gvSyncVaultPlayBtns()}catch{}}
+}
+function gvDisposeOutputAudio(){
+  try{
+    if(gvAudio){
+      gvAudio.pause();
+      gvAudio.removeEventListener('play',gvSyncPlayerUI);
+      gvAudio.removeEventListener('pause',gvSyncPlayerUI);
+      gvAudio.removeEventListener('ended',gvSyncPlayerUI);
+      gvAudio.removeEventListener('timeupdate',gvSyncPlayerUI);
+      gvAudio.removeAttribute('src');
+      gvAudio.load();
+    }
+  }catch{}
+  if(gvAudioUrl){try{URL.revokeObjectURL(gvAudioUrl)}catch{}gvAudioUrl=null}
+}
 window.playVoiceSampleOffline=function(v,speed){
   if(!v)return;
   const src=window.BUNDLED_VOICE_PREVIEWS?.[v.name];
   if(!src)return showToast('ဒီအသံ နမူနာ မပါပါ');
-  try{if(gvPreviewAudio){gvPreviewAudio.pause();gvPreviewAudio.currentTime=0}}catch{}
-  try{if(gvAudio)gvAudio.pause()}catch{}
+  gvStopAllAudio(false);
+  try{if(gvPreviewAudio){gvPreviewAudio.currentTime=0}}catch{}
   gvPreviewAudio=new Audio(src);
   const rate=Number(speed);
   if(Number.isFinite(rate)&&rate>=0.5&&rate<=2)gvPreviewAudio.playbackRate=rate;
@@ -3365,7 +3439,7 @@ if(!state.gv.mode)state.gv.mode='wav_srt';
 if(typeof state.gv.srtOffset!=='number')state.gv.srtOffset=0;
 state.gv.speed=1.0;
 
-{const pr=gvLoadPrefs();if(pr.chunkSize){const el=document.getElementById('gvChunkSize');if(el)el.value=String(pr.chunkSize)}if(pr.srtLen){const el=document.getElementById('gvSrtLen');if(el)el.value=String(pr.srtLen)}}
+{const pr=gvLoadPrefs();if(pr.chunkSize!==undefined&&pr.chunkSize!==null&&pr.chunkSize!==''){const el=document.getElementById('gvChunkSize');if(el)el.value=String(pr.chunkSize)}if(pr.srtLen){const el=document.getElementById('gvSrtLen');if(el)el.value=String(pr.srtLen)}}
 
 function gvRenderPresets(){
   const box=document.getElementById('gvPresetList');if(!box)return;
@@ -3515,8 +3589,9 @@ document.getElementById('gvInsertSampleBtn')?.addEventListener('click',()=>{
   updateGvCharCount();showToast(`"${m.label}" နမူနာစာသား ထည့်ပြီးပါပြီ`);
 });
 document.getElementById('gvSaveChunkBtn')?.addEventListener('click',()=>{
-  const v=Number(document.getElementById('gvChunkSize').value)||2500;
-  gvSavePrefs({chunkSize:v});updateGvCharCount();showToast(`Chunk: ${v.toLocaleString()} သိမ်းပြီးပါပြီ`);
+  const raw=document.getElementById('gvChunkSize').value||'auto';
+  gvSavePrefs({chunkSize:raw});updateGvCharCount();
+  showToast(raw==='auto'?'Chunk: Auto (Key အသက်သာဆုံး) သိမ်းပြီးပါပြီ':`Chunk: ${Number(raw).toLocaleString()} သိမ်းပြီးပါပြီ`);
 });
 document.getElementById('gvSaveSrtLenBtn')?.addEventListener('click',()=>{
   const v=Number(document.getElementById('gvSrtLen').value)||26;
@@ -3525,32 +3600,34 @@ document.getElementById('gvSaveSrtLenBtn')?.addEventListener('click',()=>{
 document.getElementById('gvChunkSize')?.addEventListener('change',updateGvCharCount);
 {
   const GV_CHUNK_OPTIONS=[
-    {val:900,label:'900',sub:'တိုတို • တိကျ'},
-    {val:1500,label:'1,500',sub:'မျှတ • သဘာဝကျ'},
-    {val:2000,label:'2,000',sub:'စံနှုန်း • ညီညွတ်'},
-    {val:2500,label:'2,500',sub:'အမြန် • အကြံပြု'},
-    {val:3000,label:'3,000',sub:'စာရှည် • အပိုင်းနည်း'},
-    {val:3500,label:'3,500',sub:'အရှည်ဆုံး • အမြန်ဆုံး'}
+    {val:'auto',label:'Auto (Key အသက်သာဆုံး)',sub:'~၂,၄၀၀ လုံး/ပိုင်း • API ခေါ်ရေ အနည်းဆုံး'},
+    {val:'900',label:'Chunk: 900',sub:'တိုတို • Parallel မြန်'},
+    {val:'1500',label:'Chunk: 1,500',sub:'အလတ်စား • အသံတည်ငြိမ်'},
+    {val:'2000',label:'Chunk: 2,000',sub:'Key သက်သာ • အသံသဘာဝကျ'},
+    {val:'2500',label:'Chunk: 2,500',sub:'အကြံပြု • Key အသက်သာဆုံး'},
+    {val:'3500',label:'Chunk: 3,500',sub:'အကြီးဆုံး • API ခေါ်ရေ အနည်းဆုံး'}
   ];
   const modal=document.getElementById('gvChunkModal'),grid=document.getElementById('gvChunkOptionGrid'),sel=document.getElementById('gvChunkSize');
   const renderChunkGrid=()=>{
     if(!grid||!sel)return;
-    const cur=Number(sel.value)||2500;
+    const cur=String(sel.value||'auto');
     grid.innerHTML=GV_CHUNK_OPTIONS.map(o=>{
       const act=cur===o.val;
       return `<button type="button" data-gvck="${o.val}" class="relative text-left p-3 rounded-xl border transition active:scale-[0.98] ${act?'border-amber-400/80 bg-gradient-to-br from-amber-500/20 via-amber-500/10 to-transparent shadow-lg shadow-amber-500/10':'border-white/10 bg-white/[0.03] hover:bg-white/[0.06] hover:border-amber-500/35'}">
         <div class="flex items-center justify-between gap-1.5">
-          <span class="text-sm font-extrabold ${act?'text-amber-300':'text-slate-100'}">Chunk: ${o.label}</span>
+          <span class="text-sm font-extrabold ${act?'text-amber-300':'text-slate-100'}">${o.label}</span>
           <span class="w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${act?'border-amber-400 bg-amber-400 text-black':'border-slate-500'}">${act?'✓':''}</span>
         </div>
         <div class="text-[11px] mt-1 ${act?'text-amber-200/90':'text-slate-400'}">${o.sub}</div>
       </button>`;
     }).join('');
     grid.querySelectorAll('[data-gvck]').forEach(b=>b.addEventListener('click',()=>{
-      sel.value=String(b.dataset.gvck);
+      const val=String(b.dataset.gvck||'auto');
+      sel.value=val;
+      gvSavePrefs({chunkSize:val});
       updateGvCharCount();
       modal.classList.add('hidden');
-      showToast(`Chunk: ${Number(b.dataset.gvck).toLocaleString()} ရွေးပြီးပါပြီ`);
+      showToast(val==='auto'?'Auto (Key အသက်သာဆုံး) ရွေးပြီးပါပြီ':`Chunk: ${Number(val).toLocaleString()} ရွေးပြီးပါပြီ`);
     }));
   };
   document.getElementById('gvChunkPickerBtn')?.addEventListener('click',()=>{renderChunkGrid();modal?.classList.remove('hidden')});
@@ -3720,6 +3797,7 @@ function gvPrepareTtsText(raw){
 
 // Dedicated Room 1 TTS caller: passes delivery instructions via systemInstruction ONLY (never inside spoken script text!)
 // If a preview TTS model rejects systemInstruction (400), retries cleanly with SCRIPT ONLY so English instructions are NEVER read aloud.
+const gvNoSysInstModels=new Set();
 async function gvCallTts(models,cleanScript,styleDirective,voice,key,signal){
   let last=0,lastModel=models[0]||'';
   for(const m of models){
@@ -3727,12 +3805,21 @@ async function gvCallTts(models,cleanScript,styleDirective,voice,key,signal){
     const baseCfg={responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:voice}}}};
     const url=`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`;
     const headers={'Content-Type':'application/json','x-goog-api-key':key};
-    let r=await fetch(url,{method:'POST',headers,body:JSON.stringify({
-      systemInstruction:{parts:[{text:styleDirective}]},
-      contents:[{parts:[{text:cleanScript}]}],
-      generationConfig:baseCfg
-    }),signal});
-    if(r.status===400){
+    let r;
+    if(!gvNoSysInstModels.has(m)){
+      r=await fetch(url,{method:'POST',headers,body:JSON.stringify({
+        systemInstruction:{parts:[{text:styleDirective}]},
+        contents:[{parts:[{text:cleanScript}]}],
+        generationConfig:baseCfg
+      }),signal});
+      if(r.status===400){
+        gvNoSysInstModels.add(m);
+        r=await fetch(url,{method:'POST',headers,body:JSON.stringify({
+          contents:[{parts:[{text:cleanScript}]}],
+          generationConfig:baseCfg
+        }),signal});
+      }
+    }else{
       r=await fetch(url,{method:'POST',headers,body:JSON.stringify({
         contents:[{parts:[{text:cleanScript}]}],
         generationConfig:baseCfg
@@ -3865,7 +3952,7 @@ function gvRenderSrtCues(){
   if(!panel||!list)return;
   if(!gvOut?.cues?.length){panel.classList.add('hidden');return}
   panel.classList.remove('hidden');
-  if(cnt)cnt.textContent=`${gvOut.cues.length} ပိုင်း`;
+  if(cnt){const lim=Number(document.getElementById('gvSrtLen')?.value)||26;const avg=Math.round(gvOut.cues.reduce((a,c)=>a+gvGraphemeLen(c.text),0)/Math.max(1,gvOut.cues.length));const pct=Math.min(100,Math.round(avg/lim*100));cnt.textContent=`${gvOut.cues.length} ပိုင်း • ပျမ်းမျှ ${avg}/${lim} လုံး (${pct}%)`;}
   if(rst)rst.textContent=`${state.gv.srtOffset>=0?'+':''}${state.gv.srtOffset.toFixed(1)}s`;
   const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   list.innerHTML=gvOut.cues.map((c,i)=>{
@@ -3876,7 +3963,7 @@ function gvRenderSrtCues(){
     </div>`;
   }).join('');
   list.querySelectorAll('[data-gvjump]').forEach(b=>b.addEventListener('click',()=>{
-    if(!gvAudio)return;gvAudio.currentTime=Number(b.dataset.gvjump)||0;if(gvAudio.paused)gvAudio.play().catch(()=>{});
+    if(!gvAudio)return;try{if(gvPreviewAudio)gvPreviewAudio.pause();if(gvVaultAudio){gvVaultAudio.pause();gvVaultPlayingId=null;if(typeof gvSyncVaultPlayBtns==='function')gvSyncVaultPlayBtns()}}catch{}gvAudio.currentTime=Number(b.dataset.gvjump)||0;if(gvAudio.paused)gvAudio.play().catch(()=>{});
   }));
   list.querySelectorAll('[data-gvcue-in]').forEach(inp=>inp.addEventListener('input',()=>{
     const idx=Number(inp.dataset.gvcueIn);if(gvOut?.cues?.[idx])gvOut.cues[idx].text=inp.value;
@@ -4012,55 +4099,100 @@ function gvGraphemes(str){
 }
 const gvGraphemeLen=str=>gvGraphemes(str).length;
 
-// Strictly wrap text to <= maxLen VISIBLE Myanmar characters without breaking a consonant from its vowel/tone mark
+// Target-Closeness (80%-100%) Grapheme-aware Myanmar SRT wrapping
+// Keeps every cue close to selected maxLen (14 / 20 / 26 / 36 / 52) without splitting combining marks or leaving tiny orphans.
+function gvSplitWordAtoms(text){
+  const clean=gvStripTags(text).replace(/\s+/g,' ').trim();
+  if(!clean)return[];
+  if(typeof Intl!=='undefined'&&Intl.Segmenter){
+    try{
+      return [...new Intl.Segmenter('my',{granularity:'word'}).segment(clean)].map(x=>x.segment);
+    }catch(_){}
+  }
+  return clean.split(/(\s+|၊\s*|,\s*|;\s*|။\s*)/).filter(Boolean);
+}
+
+function gvHardSplitAtom(atom,lim){
+  const gs=gvGraphemes(atom);
+  const out=[];let buf='';
+  for(const g of gs){
+    if(buf&&gvGraphemeLen(buf)+1>lim){out.push(buf.trim());buf=''}
+    buf+=g;
+  }
+  if(buf.trim())out.push(buf.trim());
+  return out;
+}
+
+function gvRebalanceTail(lines,lim){
+  if(lines.length<2)return lines;
+  const minOk=Math.max(4,Math.floor(lim*0.58));
+  const last=lines[lines.length-1];
+  const prev=lines[lines.length-2];
+  const lastLen=gvGraphemeLen(last),prevLen=gvGraphemeLen(prev);
+  // If last line is short, first try clean merge if barely over limit (up to +2 graphemes)
+  if(lastLen<minOk&&prevLen+1+lastLen<=lim+2){
+    const merged=(prev+' '+last).replace(/\s+/g,' ').trim();
+    lines.splice(lines.length-2,2,merged);
+    return lines;
+  }
+  // Otherwise pull trailing word(s) from previous line so both lines sit nicely near target
+  if(lastLen<minOk){
+    const combined=(prev+' '+last).replace(/\s+/g,' ').trim();
+    const atoms=gvSplitWordAtoms(combined);
+    const totalG=gvGraphemeLen(combined);
+    const targetHalf=Math.min(lim,Math.max(Math.ceil(totalG/2),minOk));
+    let left='',right='',idx=0;
+    while(idx<atoms.length){
+      const next=left+atoms[idx];
+      if(left&&gvGraphemeLen(next)>targetHalf)break;
+      left=next;idx++;
+    }
+    right=atoms.slice(idx).join('').trim();
+    left=left.trim();
+    if(left&&right&&gvGraphemeLen(left)<=lim&&gvGraphemeLen(right)<=lim){
+      lines.splice(lines.length-2,2,left,right);
+    }
+  }
+  return lines;
+}
+
 function gvWrapGraphemes(text,maxLen){
-  const lim=Math.max(8,Number(maxLen)||26);
-  const clean=gvStripTags(text);
+  const lim=Math.max(10,Number(maxLen)||26);
+  const clean=gvStripTags(text).replace(/\s+/g,' ').trim();
   if(!clean)return[];
   if(gvGraphemeLen(clean)<=lim)return[clean];
-  const tokens=clean.split(/(\s+|၊\s*|,\s*|;\s*)/).filter(Boolean);
-  const lines=[];
-  let cur='';
-  const pushHard=chunk=>{
-    const gs=gvGraphemes(chunk);
-    let buf='';
-    for(const g of gs){
-      if(buf&&gvGraphemeLen(buf)+1>lim){lines.push(buf.trim());buf=''}
-      buf+=g;
-    }
-    if(buf.trim())lines.push(buf.trim());
-  };
-  for(const tok of tokens){
-    const tokLen=gvGraphemeLen(tok);
-    const curLen=gvGraphemeLen(cur);
-    if(curLen+tokLen<=lim){
-      cur+=tok;
-    }else if(tokLen>lim){
-      if(cur.trim()){lines.push(cur.trim());cur=''}
-      if(typeof Intl!=='undefined'&&Intl.Segmenter){
-        const wSeg=[...new Intl.Segmenter('my',{granularity:'word'}).segment(tok)].map(x=>x.segment);
-        let wBuf='';
-        for(const w of wSeg){
-          const wl=gvGraphemeLen(w);
-          if(wl>lim){
-            if(wBuf.trim()){lines.push(wBuf.trim());wBuf=''}
-            pushHard(w);
-          }else if(gvGraphemeLen(wBuf)+wl>lim){
-            if(wBuf.trim())lines.push(wBuf.trim());
-            wBuf=w;
-          }else{wBuf+=w}
-        }
-        if(wBuf.trim())cur=wBuf;
+
+  const atoms=gvSplitWordAtoms(clean);
+  const lines=[];let cur='';
+  for(const a of atoms){
+    const al=gvGraphemeLen(a),cl=gvGraphemeLen(cur);
+    if(cl+al<=lim){
+      cur+=a;
+    }else if(al>lim){
+      // First pack part of this long atom if current line is still under 78% of target
+      const remSpace=lim-cl;
+      if(cl>0&&cl<Math.floor(lim*0.78)&&remSpace>=3){
+        const gs=gvGraphemes(a);
+        const head=gs.slice(0,remSpace).join('');
+        const tail=gs.slice(remSpace).join('');
+        lines.push((cur+head).trim());
+        cur='';
+        const rest=gvHardSplitAtom(tail,lim);
+        if(rest.length>1){lines.push(...rest.slice(0,-1));cur=rest[rest.length-1]}
+        else if(rest.length===1)cur=rest[0];
       }else{
-        pushHard(tok);
+        if(cur.trim()){lines.push(cur.trim());cur=''}
+        const rest=gvHardSplitAtom(a,lim);
+        if(rest.length>1){lines.push(...rest.slice(0,-1));cur=rest[rest.length-1]}
+        else if(rest.length===1)cur=rest[0];
       }
     }else{
       if(cur.trim())lines.push(cur.trim());
-      cur=tok.replace(/^\s+/,'');
+      cur=a.replace(/^\s+/,'');
     }
   }
   if(cur.trim())lines.push(cur.trim());
-  return lines.filter(Boolean);
+  return gvRebalanceTail(lines.filter(Boolean),lim);
 }
 
 // Split exact script into natural spoken sentences/clauses (preserving exact Myanmar text, zero tags!)
@@ -4087,10 +4219,10 @@ function gvDetectSpeechIntervals(pcmBytes,sampleRate,totalDur){
   const sorted=[...rms].sort((a,b)=>a-b);
   const noiseFloor=sorted[Math.floor(sorted.length*0.12)]||0.002;
   const speechRef=sorted[Math.floor(sorted.length*0.80)]||0.08;
-  const thr=Math.max(0.007,Math.min(0.045,noiseFloor*2.6+(speechRef-noiseFloor)*0.11));
+  const thr=Math.max(0.007,Math.min(0.045,noiseFloor*2.5+(speechRef-noiseFloor)*0.11));
   const active=[];
   let inSpeech=false,startF=0,silCount=0;
-  const minSilFrames=12;
+  const minSilFrames=14; // 140ms pause separates real breath gaps
   const minSpFrames=6;
   for(let f=0;f<numFrames;f++){
     if(rms[f]>=thr){
@@ -4111,82 +4243,221 @@ function gvDetectSpeechIntervals(pcmBytes,sampleRate,totalDur){
   return active.length?active:[{a:0,b:Math.max(0.2,totalDur||0.2)}];
 }
 
-// High-precision Hybrid Script-to-Audio Alignment (NEVER merges pauses into 1 giant blob!)
+// High-precision Target-Closeness Hybrid Script-to-Audio Alignment:
+// - Keeps 100% exact Script Box text (zero dropped/added/rewritten words)
+// - Packs consecutive sentences/clauses tightly so cue lengths stay ~80%-100% of selected maxLen (14 / 20 / 26 / 36 / 52)
+// - Snaps cue boundaries to real PCM silence gaps & Groq Whisper segment boundaries when nearby
+// - Strictly monotonic, non-overlapping, no micro-flicker
+// Burmese syllable/grapheme speaking weight (accounts for medials/vowels/finals taking more time than bare consonants)
+function gvSpeakWeight(ln){
+  const str=String(ln||'');
+  const gLen=Math.max(1,gvGraphemeLen(str));
+  const combining=(str.match(/[\u102B-\u103E\u1056-\u1059]/g)||[]).length;
+  const sentPause=(str.match(/[။.!?]/g)||[]).length*2.0;
+  const clausePause=(str.match(/[၊,;:]/g)||[]).length*0.8;
+  return Math.max(1,gLen+combining*0.22+sentPause+clausePause);
+}
+
+// High-precision Anchor-Based Script-to-Audio Alignment:
+// - Keeps 100% exact Script Box text (zero dropped/added/rewritten words)
+// - When Groq Whisper returns segment text + timestamps, builds a monotonic anchor curve so long scripts do NOT drift early/late
+// - Accounts for Burmese grapheme + combining vowel/medial speaking duration
+// - Snaps cue ends gently to real PCM silence gaps (<= 0.28s) without causing early jumps
+// - Strictly monotonic, non-overlapping, readable minimum cue duration
 function gvAlignScriptToGroqTiming(rawScript,groqSegs,totalDur,maxLen,pcmIntervals){
+  const lim=Math.max(10,Number(maxLen)||26);
   const sentences=gvSplitSentences(rawScript);
   if(!sentences.length)return[];
 
+  const fullText=sentences.join(' ').replace(/\s+/g,' ').trim();
+  const lines=gvWrapGraphemes(fullText,lim);
+  if(!lines.length)return[];
+
+  const durLimit=Math.max(0.5,Number(totalDur)||0.5);
   const gInts=(groqSegs||[])
-    .map(s=>({a:Math.max(0,Number(s.a)||0),b:Math.min(totalDur||1e9,Number(s.b)||0)}))
+    .map(s=>({
+      a:Math.max(0,Number(s.a)||0),
+      b:Math.min(durLimit,Number(s.b)||0),
+      text:String(s.text||'').trim()
+    }))
     .filter(s=>Number.isFinite(s.a)&&Number.isFinite(s.b)&&s.b>s.a+0.06)
     .sort((x,y)=>x.a-y.a);
 
   const pInts=(pcmIntervals||[])
-    .map(s=>({a:Math.max(0,Number(s.a)||0),b:Math.min(totalDur||1e9,Number(s.b)||0)}))
+    .map(s=>({a:Math.max(0,Number(s.a)||0),b:Math.min(durLimit,Number(s.b)||0)}))
     .filter(s=>Number.isFinite(s.a)&&Number.isFinite(s.b)&&s.b>s.a+0.06)
     .sort((x,y)=>x.a-y.a);
 
-  let active=pInts.length?pInts:gInts;
-  if(!active.length)active=[{a:0,b:Math.max(0.5,totalDur||0.5)}];
-  if(gInts.length>active.length+1)active=gInts;
-
-  const cleanInts=[];
-  for(const seg of active){
-    if(cleanInts.length&&seg.a<=cleanInts[cleanInts.length-1].b+0.09){
-      cleanInts[cleanInts.length-1].b=Math.max(cleanInts[cleanInts.length-1].b,seg.b);
-    }else{
-      cleanInts.push({a:seg.a,b:seg.b});
+  const mergeInts=list=>{
+    const out=[];
+    for(const seg of list){
+      if(out.length&&seg.a<=out[out.length-1].b+0.10){
+        out[out.length-1].b=Math.max(out[out.length-1].b,seg.b);
+      }else out.push({a:seg.a,b:seg.b});
     }
-  }
-  const activeDur=cleanInts.reduce((sum,x)=>sum+(x.b-x.a),0)||Math.max(0.5,totalDur||0.5);
-  const mapTime=vt=>{
-    let rem=Math.max(0,Math.min(activeDur,vt));
-    for(const seg of cleanInts){
-      const d=seg.b-seg.a;
-      if(rem<=d)return seg.a+rem;
-      rem-=d;
-    }
-    return cleanInts[cleanInts.length-1].b;
+    return out;
   };
+  const mP=mergeInts(pInts);
+  const mG=mergeInts(gInts);
+  const cleanInts=mP.length>=1?mP:(mG.length?mG:[{a:0,b:durLimit}]);
 
-  const sentWeight=s=>Math.max(1,gvGraphemeLen(s))+(/[။.!?]$/.test(s)?2.2:0);
-  const weights=sentences.map(sentWeight);
+  // Real PCM silence boundaries (preferred for clean non-early breaks)
+  const pcmPauseEnds=mP.map(seg=>seg.b);
+  const firstSpeech=mP.length?mP[0].a:(mG.length?mG[0].a:0);
+  const lastSpeech=mP.length?mP[mP.length-1].b:(mG.length?mG[mG.length-1].b:durLimit);
+
+  // Build monotonic cumulative weight anchors using Groq Whisper segment text when available!
+  const gWithText=gInts.filter(s=>s.text.length>0);
+  let timeAtFrac;
+  if(gWithText.length>=2){
+    const gw=gWithText.map(s=>gvSpeakWeight(s.text));
+    const gTot=gw.reduce((a,b)=>a+b,0)||1;
+    const anchors=[{f:0,t:Math.max(firstSpeech,gWithText[0].a)}];
+    let acc=0;
+    for(let i=0;i<gWithText.length;i++){
+      acc+=gw[i];
+      const f=acc/gTot;
+      const t=Math.max(anchors[anchors.length-1].t,Math.min(lastSpeech,gWithText[i].b));
+      anchors.push({f,t});
+    }
+    if(anchors[anchors.length-1].f<1){
+      anchors.push({f:1,t:Math.max(anchors[anchors.length-1].t,lastSpeech)});
+    }
+    timeAtFrac=f=>{
+      const fc=Math.max(0,Math.min(1,f));
+      for(let i=1;i<anchors.length;i++){
+        if(fc<=anchors[i].f){
+          const prev=anchors[i-1],cur=anchors[i];
+          const span=Math.max(1e-6,cur.f-prev.f);
+          return prev.t+(cur.t-prev.t)*((fc-prev.f)/span);
+        }
+      }
+      return anchors[anchors.length-1].t;
+    };
+  }else{
+    const activeDur=cleanInts.reduce((sum,x)=>sum+(x.b-x.a),0)||durLimit;
+    timeAtFrac=f=>{
+      let rem=Math.max(0,Math.min(1,f))*activeDur;
+      for(const seg of cleanInts){
+        const d=seg.b-seg.a;
+        if(rem<=d)return seg.a+rem;
+        rem-=d;
+      }
+      return cleanInts[cleanInts.length-1].b;
+    };
+  }
+
+  const weights=lines.map(gvSpeakWeight);
   const totalW=weights.reduce((a,b)=>a+b,0)||1;
+  const minCueDur=0.28;
 
   const cues=[];
-  let vCur=0;
-  for(let i=0;i<sentences.length;i++){
-    const sent=sentences[i];
-    const w=weights[i];
-    const a=mapTime(vCur);
-    let b=mapTime(vCur+activeDur*(w/totalW));
-    if(b<=a+0.15)b=Math.min(totalDur||b+0.2,a+0.18);
-    if(i<sentences.length-1&&cleanInts.length>1){
-      for(const seg of cleanInts){
-        if(Math.abs(seg.b-b)<=0.32&&seg.b>a+0.25){b=seg.b;break}
-      }
-    }
-    vCur+=activeDur*(w/totalW);
+  let wAcc=0,prevEnd=firstSpeech;
+  for(let i=0;i<lines.length;i++){
+    const lineTxt=lines[i];
+    const fStart=wAcc/totalW;
+    wAcc+=weights[i];
+    const fEnd=wAcc/totalW;
 
-    const lines=gvWrapGraphemes(sent,maxLen);
-    const lineWs=lines.map(l=>Math.max(1,gvGraphemeLen(l)));
-    const lTot=lineWs.reduce((x,y)=>x+y,0)||1;
-    let lCur=a;
-    lines.forEach((lineTxt,idx)=>{
-      const d=(b-a)*(lineWs[idx]/lTot);
-      const lEnd=(idx===lines.length-1)?b:Math.max(lCur+0.12,lCur+d);
-      cues.push({a:lCur,b:lEnd,text:lineTxt});
-      lCur=lEnd;
-    });
+    const rawStart=timeAtFrac(fStart);
+    const a=(i===0)?firstSpeech:Math.max(prevEnd,rawStart);
+    let b=(i===lines.length-1)?Math.max(a+minCueDur,lastSpeech):timeAtFrac(fEnd);
+
+    // Gentle silence-gap snap (<= 0.28s) so lines don't jump early across words
+    if(i<lines.length-1&&pcmPauseEnds.length){
+      let bestP=b,bestDiff=0.28;
+      for(const pe of pcmPauseEnds){
+        const df=Math.abs(pe-b);
+        if(df<bestDiff&&pe>a+0.40&&pe<lastSpeech-0.10){
+          bestDiff=df;bestP=pe;
+        }
+      }
+      b=bestP;
+    }
+
+    // Clamp cue end safely within remaining duration
+    const remainingCues=lines.length-1-i;
+    const maxAllowedB=Math.max(a+0.12,durLimit-remainingCues*0.12);
+    if(b>maxAllowedB)b=maxAllowedB;
+    if(b<a+minCueDur)b=Math.min(maxAllowedB,a+minCueDur);
+    prevEnd=b;
+    cues.push({a,b,text:lineTxt});
+  }
+
+  // Final strict monotonic pass
+  for(let i=1;i<cues.length;i++){
+    if(cues[i].a<cues[i-1].b)cues[i].a=cues[i-1].b;
+    if(cues[i].b<=cues[i].a+0.12)cues[i].b=Math.min(durLimit,cues[i].a+0.12);
   }
   return cues;
+}
+
+// Re-split existing cues live when user changes SRT line length preset (14 / 20 / 26 / 36 / 52)
+// Smart Groq 24 MB background splitter:// Re-split existing cues live when user changes SRT line length preset (14 / 20 / 26 / 36 / 52)
+// Smart Groq 24 MB background splitter:
+// - If full 16kHz mono WAV <= 23.5 MB (~12.8 min), returns 1 single chunk (MINIMUM Groq API cost!)
+// - If > 23.5 MB, automatically splits into minimum N chunks (e.g. 2 halves for 25–47 MB) at exact silence boundaries so words are never cut!
+const GV_GROQ_MAX_BYTES=Math.floor(23.5*1024*1024);
+function gvPlanGroqSplits(pcmBytes,sampleRate,pcmIntervals){
+  const totalSamples=Math.floor(pcmBytes.length/2);
+  const ratio=sampleRate/16000;
+  const estWav16Bytes=44+Math.floor(totalSamples/ratio)*2;
+  if(estWav16Bytes<=GV_GROQ_MAX_BYTES){
+    return [{startSample:0,endSample:totalSamples,startSec:0,endSec:totalSamples/sampleRate}];
+  }
+  const numParts=Math.max(2,Math.ceil(estWav16Bytes/GV_GROQ_MAX_BYTES));
+  const totalDur=totalSamples/sampleRate;
+  const pauses=(pcmIntervals||[])
+    .slice(0,-1)
+    .map((iv,i)=>{const next=pcmIntervals[i+1];return next?{mid:(iv.b+next.a)/2,gap:next.a-iv.b}:null})
+    .filter(p=>p&&Number.isFinite(p.mid)&&p.gap>=0.08);
+  const splits=[];
+  let curSample=0;
+  for(let k=1;k<numParts;k++){
+    const idealSec=(totalDur*k)/numParts;
+    let bestSec=idealSec,bestGap=-1;
+    for(const p of pauses){
+      if(Math.abs(p.mid-idealSec)<=15&&p.mid>(curSample/sampleRate)+5&&p.mid<totalDur-5){
+        if(p.gap>bestGap){bestGap=p.gap;bestSec=p.mid}
+      }
+    }
+    const splitSample=Math.min(totalSamples,Math.max(curSample+1,Math.round(bestSec*sampleRate)));
+    splits.push({startSample:curSample,endSample:splitSample,startSec:curSample/sampleRate,endSec:splitSample/sampleRate});
+    curSample=splitSample;
+  }
+  splits.push({startSample:curSample,endSample:totalSamples,startSec:curSample/sampleRate,endSec:totalDur});
+  return splits;
+}
+
+// Per-chunk zero-drift SRT alignment: locks every TTS chunk's script to its EXACT post-stretch audio window [startSec, endSec]
+function gvAlignChunksZeroDrift(chunkSpans,rawSegs,maxLen){
+  const out=[];
+  for(const sp of (chunkSpans||[])){
+    const dur=Math.max(0.1,sp.endSec-sp.startSec);
+    const localGroq=(rawSegs||[])
+      .filter(s=>s.b>sp.startSec&&s.a<sp.endSec)
+      .map(s=>({a:Math.max(0,s.a-sp.startSec),b:Math.min(dur,s.b-sp.startSec),text:s.text||''}));
+    const localCues=gvAlignScriptToGroqTiming(sp.text,localGroq,dur,maxLen,sp.pcmIntervals||[]);
+    for(const c of localCues){
+      const a=sp.startSec+c.a,b=Math.max(a+0.12,Math.min(sp.endSec,sp.startSec+c.b));
+      out.push({a,b,text:c.text});
+    }
+  }
+  // Enforce strictly monotonic non-overlapping boundaries across chunk seams
+  for(let i=1;i<out.length;i++){
+    if(out[i].a<out[i-1].b)out[i].a=out[i-1].b;
+    if(out[i].b<=out[i].a+0.12)out[i].b=out[i].a+0.12;
+  }
+  return out;
 }
 
 // Re-split existing cues live when user changes SRT line length preset (14 / 20 / 26 / 36 / 52)
 function gvRewrapCurrentSrt(){
   if(!gvOut||!gvOut.rawScript||state.gv.mode==='wav')return;
   const maxLen=Number(document.getElementById('gvSrtLen')?.value)||26;
-  const cues=gvAlignScriptToGroqTiming(gvOut.rawScript,gvOut.rawSegs||[],gvOut.duration,maxLen,gvOut.pcmIntervals||[]);
+  const cues=gvOut.chunkSpans?.length
+    ?gvAlignChunksZeroDrift(gvOut.chunkSpans,gvOut.rawSegs||[],maxLen)
+    :gvAlignScriptToGroqTiming(gvOut.rawScript,gvOut.rawSegs||[],gvOut.duration,maxLen,gvOut.pcmIntervals||[]);
   if(cues.length){
     gvOut.cues=cues;
     gvRenderSrtCues();
@@ -4195,64 +4466,89 @@ function gvRewrapCurrentSrt(){
 }
 
 document.getElementById('gvGenerateBtn').addEventListener('click',async e=>{
+  if(gvIsGenerating)return showToast('အသံထုတ်လုပ်နေဆဲ ဖြစ်ပါသည်...');
   const btn=e.currentTarget,text=document.getElementById('gvScriptInput').value.trim();
   if(!text)return showToast('စာ အရင်ရိုက်ပါ');
+  gvStopAllAudio(true);
   const voiceObj=GEMINI_VOICES_30.find(v=>v.id===state.gv.voiceId)||GEMINI_VOICES_30[0];
   const voice=voiceObj.name;
   const st=LEGACY_CONTENT_MODES.find(x=>x.id===state.gv.styleId)||LEGACY_CONTENT_MODES[0];
   const em=LEGACY_EMOTIONS.find(x=>x.id===state.gv.emotionId)||LEGACY_EMOTIONS[0];
   const pw=GV_INTENSITIES[state.gv.intensityIdx]||'ပုံမှန်';
   const customNote=(document.getElementById('gvCustomNote')?.value||'').trim();
-  const chunkSz=Number(document.getElementById('gvChunkSize')?.value)||2500;
+  const chunkVal=document.getElementById('gvChunkSize')?.value||'auto';
   const srtMaxLen=Number(document.getElementById('gvSrtLen')?.value)||26;
   const lang=document.getElementById('gvLangSelect')?.value||'my';
   const wantSrt=state.gv.mode!=='wav';
   const selTts=document.getElementById('gvTtsModelSelect')?.value||'auto';
   const ttsModels=selTts==='auto'?GV_TTS_AUTO_CHAIN:[selTts,...GV_TTS_AUTO_CHAIN.filter(m=>m!==selTts)];
 
-  // Let Gemini TTS speak at a crystal-clear steady natural pace (never double-stretch!)
+  // Cost-Saving Chunk Sizing: keep chunks LARGE (~2,400 chars in Auto) so Gemini API requests & repeated systemInstruction tokens are minimized!
+  const chunkSz=chunkVal==='auto'?2400:(Number(chunkVal)||2400);
+
+  // Let Gemini TTS speak at a crystal-clear steady natural pace; selected Speed is applied accurately via pitch-preserving WSOLA per chunk!
   const styleDirective=`You are a crisp, studio-quality voice-over narrator. Deliver the user's text with this performance direction: Style: ${st.stylePrompt||st.label}. Emotion: ${em.prompt||em.label}. Vocal intensity: ${pw}. Pitch feel: ${state.gv.pitch}%.${customNote?' Extra direction: '+customNote+'.':''} Speak clearly at a steady, natural pace. Speak ONLY the exact user text word-for-word. Never read these instructions, never explain, never add intro/outro, and treat "..." or blank lines as brief natural silent pauses.`;
 
   const rawParts=gvChunks(text,chunkSz);
-  const cleanParts=rawParts.map(gvPrepareTtsText).filter(Boolean);
-  if(!cleanParts.length)return showToast('ဖတ်စရာ စာသား မတွေ့ပါ');
+  const jobItems=rawParts.map(raw=>({raw,clean:gvPrepareTtsText(raw)})).filter(x=>x.clean);
+  if(!jobItems.length)return showToast('ဖတ်စရာ စာသား မတွေ့ပါ');
 
   const old=btn.innerHTML;
   const wrap=document.getElementById('gvGenProgWrap'),lbl=document.getElementById('gvGenProgLabel'),meta=document.getElementById('gvGenProgMeta'),bar=document.getElementById('gvProgressBar'),cBtn=document.getElementById('gvCancelBtn');
   gvAbort=new AbortController();
   const t0=performance.now();
-  let curPct=0,curLabel=`${voice} (${selTts==='auto'?'Auto TTS':selTts}) အသံသွင်းနေသည်...`;
+  let curPct=0,curLabel=`${voice} • ${jobItems.length} chunk (Key အသက်သာဆုံး) အသံသွင်းနေသည်...`;
   const timer=setInterval(()=>{if(meta)meta.textContent=`${((performance.now()-t0)/1000).toFixed(1)}s • ${curPct}%`},200);
   const setProg=(p,l)=>{curPct=p;curLabel=l;if(lbl)lbl.textContent=l;if(bar)bar.style.width=`${p}%`;if(meta)meta.textContent=`${((performance.now()-t0)/1000).toFixed(1)}s • ${p}%`};
 
-  btn.disabled=true;btn.textContent=wantSrt?'အသံ + SRT ထုတ်လုပ်နေပါသည်...':'အသံ ထုတ်လုပ်နေပါသည်...';
+  gvIsGenerating=true;btn.disabled=true;btn.textContent=wantSrt?'အသံ + SRT ထုတ်လုပ်နေပါသည်...':'အသံ ထုတ်လုပ်နေပါသည်...';
   wrap?.classList.remove('hidden');cBtn?.classList.remove('hidden');setProg(2,curLabel);
 
   try{
     let done=0,usedTtsModel=selTts==='auto'?ttsModels[0]:selTts;
-    const ttsWeight=wantSrt&&(state.groqKeys||[]).length?74:95;
-    const clips=await KH_run(state.geminiKeys,cleanParts.map(cleanText=>async key=>{
+    const ttsWeight=wantSrt&&(state.groqKeys||[]).length?76:94;
+    const clips=await KH_run(state.geminiKeys,jobItems.map(item=>async key=>{
       if(gvAbort.signal.aborted)throw Error('ရပ်တန့်လိုက်ပါပြီ');
-      const res=await gvCallTts(ttsModels,cleanText,styleDirective,voice,key,gvAbort.signal);
+      const res=await gvCallTts(ttsModels,item.clean,styleDirective,voice,key,gvAbort.signal);
       usedTtsModel=res.model||usedTtsModel;
       const d=res.parts.find(p=>p.inlineData)?.inlineData;
       if(!d||!d.data)throw Error('အသံ ပြန်မရပါ');
-      done++;setProg(Math.round(done/cleanParts.length*ttsWeight),`${voice} • ${usedTtsModel} အသံသွင်းပြီး (${done}/${cleanParts.length})`);
+      done++;setProg(Math.round(done/jobItems.length*ttsWeight),`${voice} • ${usedTtsModel} အသံသွင်းပြီး (${done}/${jobItems.length})`);
       return d;
     }));
     const rate=Number(/rate=(\d+)/.exec(clips[0]?.mimeType||'')?.[1])||24000;
-    const pcms=clips.map(c=>{const u=Uint8Array.from(atob(c.data),x=>x.charCodeAt(0));return u.length>44&&u[0]===82&&u[1]===73?u.slice(44):u});
-    const rawAll=new Uint8Array(pcms.reduce((a,p)=>a+p.length,0));
-    pcms.reduce((o,p)=>(rawAll.set(p,o),o+p.length),0);
     const targetSpeed=Number(state.gv.speed)||1;
     if(Math.abs(targetSpeed-1)>=0.01){
-      setProg(Math.min(77,ttsWeight+2),`Speed ${targetSpeed.toFixed(2)}x ချိန်ညှိနေသည်...`);
+      setProg(Math.min(79,ttsWeight+2),`Speed ${targetSpeed.toFixed(2)}x အသံချိန်ညှိနေသည်...`);
     }
-    const all=gvTimeStretchPcm(rawAll,rate,targetSpeed);
+
+    // Apply pitch-preserving WSOLA PER CHUNK (prevents mobile OOM crash on long scripts & records exact per-chunk timing!)
+    const stretchedPcms=[];
+    const chunkSpans=[];
+    let runningSec=0;
+    for(let i=0;i<clips.length;i++){
+      const u=Uint8Array.from(atob(clips[i].data),x=>x.charCodeAt(0));
+      const rawPcm=u.length>44&&u[0]===82&&u[1]===73?u.slice(44):u;
+      const stPcm=gvTimeStretchPcm(rawPcm,rate,targetSpeed);
+      const cDur=stPcm.length/2/rate;
+      const cIntervals=wantSrt?gvDetectSpeechIntervals(stPcm,rate,cDur):[];
+      stretchedPcms.push(stPcm);
+      chunkSpans.push({text:jobItems[i].raw,startSec:runningSec,endSec:runningSec+cDur,pcmIntervals:cIntervals});
+      runningSec+=cDur;
+    }
+
+    const all=new Uint8Array(stretchedPcms.reduce((a,p)=>a+p.length,0));
+    stretchedPcms.reduce((o,p)=>(all.set(p,o),o+p.length),0);
     const wavBlob=gvWav(all,rate);
     const totalDur=all.length/2/rate;
 
-    const pcmIntervals=gvDetectSpeechIntervals(all,rate,totalDur);
+    // Flatten exact per-chunk speech intervals to full timeline (used for silence-aware 24 MB Groq splitting)
+    const pcmIntervals=[];
+    for(const sp of chunkSpans){
+      for(const iv of sp.pcmIntervals){
+        pcmIntervals.push({a:sp.startSec+iv.a,b:sp.startSec+iv.b});
+      }
+    }
 
     const s16=gvSafeInt16(all);
     const bars=72,step=Math.max(1,Math.floor(s16.length/bars)),peaks=[];
@@ -4262,22 +4558,25 @@ document.getElementById('gvGenerateBtn').addEventListener('click',async e=>{
       peaks.push(mx);
     }
 
-    let cues=[],rawSegs=[],srtSource='';
+    let cues=[],rawSegs=[],srtSource='',groqCalls=0;
     if(wantSrt){
       if((state.groqKeys||[]).length&&!gvAbort.signal.aborted){
         try{
-          setProg(79,'Groq Whisper က အသံအချိန်ကို တိကျစွာ တိုင်းတာနေသည်...');
-          const segBytes=300*rate*2,nSeg=Math.max(1,Math.ceil(all.length/segBytes));
-          let gDone=0,usedWhisper='whisper-large-v3';
-          const gRes=await KH_run(state.groqKeys,Array.from({length:nSeg},(_,i)=>async key=>{
-            const slice=all.subarray(i*segBytes,(i+1)*segBytes);
+          // Smart 24 MB auto-split: 1 single Groq call if <= 23.5 MB, auto-split at silence gap into 2+ parts only if > 23.5 MB!
+          const gSplits=gvPlanGroqSplits(all,rate,pcmIntervals);
+          groqCalls=gSplits.length;
+          setProg(80,gSplits.length>1?`အသံ 24MB ကျော်၍ အလိုအလျောက် ${gSplits.length} ပိုင်းဖြတ်ပြီး Groq နားထောင်နေသည်...`:'Groq Whisper က အသံတစ်ခုလုံး ၁ ကြိမ်တည်း နားထောင်နေသည်...');
+          let gDone=0,usedWhisper='whisper-large-v3-turbo';
+          const gRes=await KH_run(state.groqKeys,gSplits.map(sp=>async key=>{
+            const slice=all.subarray(sp.startSample*2,sp.endSample*2);
             const wav16=gvDownsampleTo16kWav(slice,rate);
-            const wModels=['whisper-large-v3','whisper-large-v3-turbo'];
+            const wModels=['whisper-large-v3-turbo','whisper-large-v3'];
             let j=null,lastSt=0;
             for(const wm of wModels){
               const f=new FormData();
               f.append('file',wav16,'a.wav');
               f.append('model',wm);
+              f.append('temperature','0');
               f.append('response_format','verbose_json');
               f.append('timestamp_granularities[]','segment');
               if(lang&&lang!=='auto')f.append('language',lang);
@@ -4287,30 +4586,30 @@ document.getElementById('gvGenerateBtn').addEventListener('click',async e=>{
               if(r.status!==404&&r.status!==400)break;
             }
             if(!j)throw Object.assign(Error('Groq error '+lastSt),{status:lastSt});
-            gDone++;setProg(79+Math.round(gDone/nSeg*19),`Groq Whisper (${usedWhisper}) SRT အချိန်ညှိနေသည် (${gDone}/${nSeg})...`);
-            return(j.segments||[]).map(q=>{const a=i*300+(Number(q.start)||0),b=Math.max(a+0.08,i*300+(Number(q.end)||0));return{a,b}});
+            gDone++;setProg(80+Math.round(gDone/gSplits.length*18),`Groq Whisper (${usedWhisper}) နားထောင်ပြီး (${gDone}/${gSplits.length})...`);
+            return(j.segments||[]).map(q=>{const a=sp.startSec+(Number(q.start)||0),b=Math.max(a+0.08,sp.startSec+(Number(q.end)||0));return{a,b,text:String(q.text||'').trim()}});
           }));
-          rawSegs=gRes.flat().filter(c=>Number.isFinite(c.a)&&Number.isFinite(c.b)&&c.b>c.a);
-          cues=gvAlignScriptToGroqTiming(text,rawSegs,totalDur,srtMaxLen,pcmIntervals);
-          srtSource=rawSegs.length?`Groq ${usedWhisper} + PCM Pause Sync (~${srtMaxLen} လုံး)`:`PCM Pause Sync (~${srtMaxLen} လုံး)`;
+          rawSegs=gRes.flat().filter(c=>Number.isFinite(c.a)&&Number.isFinite(c.b)&&c.b>c.a).sort((x,y)=>x.a-y.a);
+          cues=gvAlignChunksZeroDrift(chunkSpans,rawSegs,srtMaxLen);
+          srtSource=rawSegs.length?`Groq ${usedWhisper} (${gSplits.length} call) + Chunk-Locked Sync`:`Chunk-Locked PCM Sync (~${srtMaxLen} လုံး)`;
         }catch(gErr){
           if(gvAbort.signal.aborted)throw gErr;
-          showToast('Groq Whisper မရသဖြင့် PCM Pause Sync ဖြင့် တိကျစွာ ခွဲထားပါသည်');
+          showToast('Groq Whisper မရသဖြင့် Chunk-Locked PCM Sync ဖြင့် ခွဲထားပါသည်');
         }
       }else if(!((state.groqKeys||[]).length)){
-        showToast('Groq Key မရှိသေး၍ PCM Pause Sync ဖြင့် ခွဲထားပါသည်');
+        showToast('Groq Key မရှိသေး၍ Chunk-Locked PCM Sync ဖြင့် ခွဲထားပါသည်');
       }
       if(!cues.length){
-        cues=gvAlignScriptToGroqTiming(text,[],totalDur,srtMaxLen,pcmIntervals);
-        srtSource=`PCM Pause Sync (~${srtMaxLen} လုံး)`;
+        cues=gvAlignChunksZeroDrift(chunkSpans,[],srtMaxLen);
+        srtSource=`Chunk-Locked PCM Sync (~${srtMaxLen} လုံး)`;
       }
     }
 
     const elapsed=((performance.now()-t0)/1000).toFixed(1);
     state.gv.srtOffset=0;
-    gvOut={wav:wavBlob,cues,peaks,voice,rate,duration:totalDur,elapsed,srtSource,ttsModel:usedTtsModel,rawScript:text,rawSegs,pcmIntervals,speedApplied:targetSpeed};
-    gvAudio.pause();
-    if(gvAudioUrl)URL.revokeObjectURL(gvAudioUrl);
+    gvOut={wav:wavBlob,cues,peaks,voice,rate,duration:totalDur,elapsed,srtSource,ttsModel:usedTtsModel,rawScript:text,rawSegs,pcmIntervals,chunkSpans,speedApplied:targetSpeed};
+    gvStopAllAudio(true);
+    gvDisposeOutputAudio();
     gvAudioUrl=URL.createObjectURL(gvOut.wav);
     gvAudio=new Audio(gvAudioUrl);
     const pSpdEl=document.getElementById('gvPlayerSpeed');
@@ -4326,7 +4625,7 @@ document.getElementById('gvGenerateBtn').addEventListener('click',async e=>{
     document.getElementById('gvResultMeta').textContent=`${voice} • ${usedTtsModel} • ${(rate/1000).toFixed(0)}kHz • Speed ${targetSpeed.toFixed(2)}x${srtSource?' • '+srtSource:''}`;
     document.getElementById('gvMetricsRow').innerHTML=`
       <span class="px-2.5 py-1 rounded-lg bg-main border border-subtle text-emerald-300">⏱ အသံကြာချိန်: ${gvShortTime(totalDur)}</span>
-      <span class="px-2.5 py-1 rounded-lg bg-main border border-subtle text-sky-300">⚡ ထုတ်လုပ်ကြာချိန်: ${elapsed}s</span>
+      <span class="px-2.5 py-1 rounded-lg bg-main border border-subtle text-sky-300">🔑 Gemini: ${jobItems.length} • Groq: ${groqCalls}</span>
       <span class="px-2.5 py-1 rounded-lg bg-main border border-subtle text-amber-300">💾 ဖိုင်ဆိုဒ်: ${sizeLabel}</span>
       <span class="px-2.5 py-1 rounded-lg bg-main border border-subtle text-purple-300">🎚 Speed: ${targetSpeed.toFixed(2)}x</span>
     `;
@@ -4336,13 +4635,14 @@ document.getElementById('gvGenerateBtn').addEventListener('click',async e=>{
     rBox.classList.remove('hidden');
     gvRenderSrtCues();gvSyncPlayerUI();
     setProg(100,`ပြီးပါပြီ — အသံကြာချိန် ${gvShortTime(totalDur)} (${elapsed}s)`);
-    showToast(`✓ ပြီးပါပြီ (${gvShortTime(totalDur)} • Speed ${targetSpeed.toFixed(2)}x)`);
+    const autoSavedMsg=await gvVaultAutoSave(gvOut);
+    showToast(`✓ ပြီးပါပြီ (${gvShortTime(totalDur)} • Speed ${targetSpeed.toFixed(2)}x)${autoSavedMsg?' • 2 ရက် Auto သိမ်းပြီး':''}`);
     setTimeout(()=>rBox.scrollIntoView({behavior:'smooth',block:'nearest'}),120);
   }catch(err){
     setProg(0,'မအောင်မြင်ပါ: '+err.message);
     showToast(err.message);
   }finally{
-    clearInterval(timer);gvAbort=null;
+    clearInterval(timer);gvAbort=null;gvIsGenerating=false;
     btn.disabled=false;btn.innerHTML=old;cBtn?.classList.add('hidden');lucide.createIcons();
   }
 });
@@ -4388,7 +4688,8 @@ document.getElementById('gvGenerateBtn').addEventListener('click',async e=>{
 
 document.getElementById('gvPlayOutputBtn').addEventListener('click',()=>{
   if(!gvOut)return showToast('အသံ အရင်ထုတ်ပါ');
-  if(gvPreviewAudio)gvPreviewAudio.pause();
+  try{if(gvPreviewAudio)gvPreviewAudio.pause()}catch{}
+  try{if(gvVaultAudio){gvVaultAudio.pause();gvVaultPlayingId=null;if(typeof gvSyncVaultPlayBtns==='function')gvSyncVaultPlayBtns()}}catch{}
   if(gvAudio.paused){
     const p=gvAudio.play();
     if(p&&typeof p.catch==='function')p.catch(()=>showToast('အသံဖွင့်မရပါ — ထပ်နှိပ်ကြည့်ပါ'));
@@ -4408,43 +4709,72 @@ document.getElementById('gvDownloadSrtBtn').addEventListener('click',()=>{
   showToast('✓ SRT ဒေါင်းလုဒ် စတင်ပါပြီ');
 });
 
+const gvTextTokens=t=>String(t||'').replace(/<[^>]+>/g,' ').replace(/[၊။.,!?;:"'“”‘’()\[\]{}…]/g,' ').replace(/\s+/g,' ').trim();
+const gvCharOverlap=(orig,out)=>{
+  const a=gvTextTokens(orig),b=gvTextTokens(out);
+  if(!a.length||!b.length)return 0;
+  // Compare character bigram Jaccard similarity to catch unintended rewrites
+  const grams=str=>{const m=new Set();for(let i=0;i<str.length-1;i++)m.add(str.slice(i,i+2));return m};
+  const ga=grams(a),gb=grams(b);
+  let hit=0;ga.forEach(g=>{if(gb.has(g))hit++});
+  return hit/Math.max(1,ga.size);
+};
+
 document.getElementById('gvPolish').addEventListener('click',async e=>{
   const btn=e.currentTarget,box=document.getElementById('gvScriptInput'),t=box.value.trim();
   if(!t)return showToast('စာ အရင်ရိုက်ပါ');
   const oldHtml=btn.innerHTML,wrap=document.getElementById('gvPolishProgWrap'),lbl=document.getElementById('gvPolishProgLabel'),meta=document.getElementById('gvPolishProgMeta'),bar=document.getElementById('gvPolishProgBar');
   const custom=(document.getElementById('gvPolishPrompt')?.value||'').trim();
-  const customNote=(document.getElementById('gvCustomNote')?.value||'').trim();
   const targetLang=document.getElementById('gvPolishLang')?.value||'auto';
   const addTags=!!document.getElementById('gvPolishAddTags')?.checked;
   const selPm=document.getElementById('gvPolishModelSelect')?.value||'auto';
   const pmModels=selPm==='auto'?GV_POLISH_AUTO_CHAIN:[selPm,...GV_POLISH_AUTO_CHAIN.filter(m=>m!==selPm)];
-  const em=LEGACY_EMOTIONS.find(x=>x.id===state.gv.emotionId)||LEGACY_EMOTIONS[0];
-  const st=LEGACY_CONTENT_MODES.find(x=>x.id===state.gv.styleId)||LEGACY_CONTENT_MODES[0];
-  const pw=GV_INTENSITIES[state.gv.intensityIdx]||'ပုံမှန်';
-  const langRule=targetLang==='auto'?'Keep the same language as the input.':'Translate and write in natural '+targetLang+'.';
-  const tagRule=addTags?'Insert <short pause> and <long pause> naturally between beats so the narrator pauses properly (these tags will be converted into silent pauses automatically before audio generation).':'Do not insert any pause tags, angle-bracket tags, or square-bracket tags.';
-  const promptText=`Rewrite this script strictly for voice-over narration matching ALL 4 selected delivery settings:
-1. Content Style: ${st.label} (${st.stylePrompt||st.label})
-2. Emotion / Mood: ${em.label} (${em.prompt||em.label})
-3. Vocal Intensity: ${pw}
-4. Speed & Pitch feel: ${state.gv.speed}x speed, ${state.gv.pitch}% pitch
-${customNote?'Extra delivery note: '+customNote+'\n':''}${custom?'User script instruction: '+custom+'\n':''}${langRule}
+  const isTranslate=targetLang!=='auto';
+  const tagRule=addTags
+    ?'Insert <short pause> at natural breathing/clause boundaries and <long pause> between sentences or topic shifts (these tags become real silent pauses before TTS).'
+    :'Do NOT insert any <short pause>, <long pause>, angle-bracket tags, or square-bracket tags. Use ONLY clean punctuation (၊ / ။) and line breaks for natural breathing pauses.';
+  const promptText=isTranslate
+    ?`Translate the following voice-over script faithfully into natural spoken ${targetLang}.
+Keep every fact, number, and name accurate. Keep the exact same tone (do NOT turn spoken language into stiff literary prose).
 ${tagRule}
-Keep every fact accurate. Use short natural spoken sentences. Return ONLY the final script text with no explanations or markdown fences.\n\n${t}`;
+${custom?'Extra user instruction: '+custom+'\n':''}Return ONLY the script text with no explanations or markdown fences.
+
+${t}`
+    :`You are a STRICT VERBATIM voice-over pause & punctuation formatter.
+Your ONLY job is to place natural breathing pauses and punctuation so the narrator reads the script smoothly aloud.
+
+HARD RULES (NEVER VIOLATE):
+1. DO NOT rewrite, paraphrase, replace, delete, or add ANY words.
+2. DO NOT change spoken/colloquial Burmese into formal/literary Burmese (e.g., KEEP "ရှိနေချိန်မှာပဲ", "တရုတ်နဲ့", "မရိုးရှင်းပါဘူး", "၁.၃" EXACTLY as written — NEVER turn them into "ဖြစ်ပွားနေဆဲ", "တရုတ်နိုင်ငံနှင့်", "မဟုတ်ပေ", "၁ ဒသမ ၃").
+3. Keep every single word, spelling, number, English acronym (e.g., CITIC, AA), and sentence order 100% IDENTICAL to the original input.
+4. ${tagRule}
+5. ${custom?'Optional user formatting note (still keep original words intact unless user explicitly asked to rewrite): '+custom:'Preserve original paragraph meaning and flow.'}
+6. Return ONLY the formatted script text. No intro, no explanation, no markdown fences.
+
+INPUT SCRIPT:
+${t}`;
   const t0=performance.now();
   const timer=setInterval(()=>{if(meta)meta.textContent=`${((performance.now()-t0)/1000).toFixed(1)}s`},150);
   btn.disabled=true;btn.textContent='✨ Script စီနေပါသည်...';
   wrap?.classList.remove('hidden');if(lbl)lbl.textContent=`Script စီနေပါသည် (${selPm==='auto'?'Auto':selPm})...`;if(bar)bar.style.width='40%';
   try{
     gvPrePolishText=t;
-    const[res]=await KH_run(state.geminiKeys,[async key=>gvCallWithModel(pmModels,{contents:[{parts:[{text:promptText}]}]},key)]);
+    const[res]=await KH_run(state.geminiKeys,[async key=>gvCallWithModel(pmModels,{contents:[{parts:[{text:promptText}]}],generationConfig:{temperature:isTranslate?0.3:0.05}},key)]);
     const out=(res?.parts||[]).map(p=>p.text||'').join('').trim().replace(/^```[a-z]*\s*/i,'').replace(/\s*```$/,'').trim();
     const sec=((performance.now()-t0)/1000).toFixed(1);
     if(out){
+      const sim=isTranslate?1:gvCharOverlap(t,out);
       box.value=out;updateGvCharCount();
       document.getElementById('gvUndoPolishBtn')?.classList.remove('hidden');
-      if(bar)bar.style.width='100%';if(lbl)lbl.textContent=`✓ Script စီပြီးပါပြီ (${res.model} • ${sec}s)`;if(meta)meta.textContent=`${sec}s • 100%`;
-      showToast(`✓ Script စီပြီးပါပြီ (${res.model})`);
+      if(bar)bar.style.width='100%';
+      if(!isTranslate&&sim<0.82){
+        if(lbl)lbl.textContent=`⚠ စီပြီး (${res.model} • ${sec}s) — မူလစာနှင့် ကွဲလွဲနိုင်သည်၊ Undo နှိပ်နိုင်`;
+        showToast('⚠ Gemini က စာအချို့ပြင်မိနိုင်ပါသည် — မကြိုက်လျှင် Undo နှိပ်ပါ');
+      }else{
+        if(lbl)lbl.textContent=`✓ Script စီပြီးပါပြီ (${res.model} • ${sec}s • မူလစာထိန်း ${Math.round(sim*100)}%)`;
+        showToast(`✓ Script စီပြီးပါပြီ (${res.model})`);
+      }
+      if(meta)meta.textContent=`${sec}s • 100%`;
     }else{showToast('Script ပြန်မရပါ')}
   }catch(err){
     if(bar)bar.style.width='0%';if(lbl)lbl.textContent='မအောင်မြင်ပါ: '+err.message;
@@ -4469,6 +4799,251 @@ document.getElementById('gvSendToStudioBtn').addEventListener('click', () => {
         renderStudioTabContent();
         showToast('Gemini Voice ကို Recap Studio ထဲ ပို့ပြီးပါပြီ');
       });
+
+      
+// =========================================================
+// ROOM 1: 48-HOUR (2-DAY) AUTO-SAVE VAULT + SETTING MODAL
+// =========================================================
+const GV_VAULT_DB='kh_gv_vault_v1';
+const GV_VAULT_STORE='files';
+const GV_VAULT_TTL_MS=48*60*60*1000; // Exactly 2 days (48 hours)
+
+function gvIsAutoSaveEnabled(){
+  const p=gvLoadPrefs();
+  return p.autoSave48h!==false; // default ON
+}
+function gvOpenVaultDb(){
+  return new Promise((resolve,reject)=>{
+    if(typeof indexedDB==='undefined')return reject(Error('IndexedDB မထောက်ပံ့ပါ'));
+    const req=indexedDB.open(GV_VAULT_DB,1);
+    req.onupgradeneeded=()=>{
+      const db=req.result;
+      if(!db.objectStoreNames.contains(GV_VAULT_STORE)){
+        db.createObjectStore(GV_VAULT_STORE,{keyPath:'id'});
+      }
+    };
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error||Error('Vault open failed'));
+  });
+}
+async function gvVaultPruneExpired(){
+  let db;
+  try{
+    db=await gvOpenVaultDb();
+    const now=Date.now();
+    await new Promise((resolve,reject)=>{
+      const tx=db.transaction(GV_VAULT_STORE,'readwrite');
+      const st=tx.objectStore(GV_VAULT_STORE);
+      const req=st.openCursor();
+      req.onsuccess=()=>{
+        const cur=req.result;
+        if(!cur)return resolve();
+        const item=cur.value;
+        if(!item||!item.expiresAt||now>=item.expiresAt){
+          cur.delete();
+        }
+        cur.continue();
+      };
+      req.onerror=()=>reject(req.error);
+    });
+  }catch{}finally{try{db?.close()}catch{}}
+}
+async function gvVaultListAll(){
+  await gvVaultPruneExpired();
+  let db;
+  try{
+    db=await gvOpenVaultDb();
+    return await new Promise((resolve,reject)=>{
+      const tx=db.transaction(GV_VAULT_STORE,'readonly');
+      const st=tx.objectStore(GV_VAULT_STORE);
+      const req=st.getAll();
+      req.onsuccess=()=>{
+        const rows=(req.result||[]).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+        resolve(rows);
+      };
+      req.onerror=()=>reject(req.error);
+    });
+  }catch{return[]}finally{try{db?.close()}catch{}}
+}
+async function gvVaultAutoSave(outObj){
+  if(!outObj||!outObj.wav||!gvIsAutoSaveEnabled())return false;
+  await gvVaultPruneExpired();
+  let db;
+  try{
+    db=await gvOpenVaultDb();
+    const now=Date.now();
+    const rawWav=(document.getElementById('gvWavFileName')?.value||'Khun Hla Recap').trim().replace(/[\\/:*?"<>|]/g,'_')||'Khun Hla Recap';
+    const rawSrt=(document.getElementById('gvSrtFileName')?.value||'Khun Hla Recap').trim().replace(/[\\/:*?"<>|]/g,'_')||'Khun Hla Recap';
+    const srtText=outObj.cues?.length?gvBuildSrtText():'';
+    const rec={
+      id:`gv_${now}_${Math.random().toString(36).slice(2,6)}`,
+      createdAt:now,
+      expiresAt:now+GV_VAULT_TTL_MS,
+      wavName:rawWav,
+      srtName:rawSrt,
+      voice:outObj.voice||'',
+      ttsModel:outObj.ttsModel||'',
+      duration:Number(outObj.duration)||0,
+      speedApplied:Number(outObj.speedApplied)||1,
+      cueCount:outObj.cues?.length||0,
+      sizeBytes:outObj.wav.size||0,
+      wavBlob:outObj.wav,
+      srtText
+    };
+    await new Promise((resolve,reject)=>{
+      const tx=db.transaction(GV_VAULT_STORE,'readwrite');
+      tx.objectStore(GV_VAULT_STORE).put(rec);
+      tx.oncomplete=()=>resolve();
+      tx.onerror=()=>reject(tx.error);
+    });
+    return true;
+  }catch(err){
+    showToast('⚠ 2 ရက် Auto သိမ်းမရပါ (ဖုန်း Storage ပြည့်နိုင်)');
+    return false;
+  }finally{try{db?.close()}catch{}}
+}
+async function gvVaultDelete(id){
+  let db;
+  try{
+    if(gvVaultPlayingId===id){
+      try{gvVaultAudio?.pause()}catch{}
+      gvVaultPlayingId=null;
+    }
+    db=await gvOpenVaultDb();
+    await new Promise((resolve,reject)=>{
+      const tx=db.transaction(GV_VAULT_STORE,'readwrite');
+      tx.objectStore(GV_VAULT_STORE).delete(id);
+      tx.oncomplete=()=>resolve();
+      tx.onerror=()=>reject(tx.error);
+    });
+  }catch{}finally{try{db?.close()}catch{}}
+}
+async function gvVaultClearAll(){
+  let db;
+  try{
+    try{gvVaultAudio?.pause()}catch{}
+    gvVaultPlayingId=null;
+    db=await gvOpenVaultDb();
+    await new Promise((resolve,reject)=>{
+      const tx=db.transaction(GV_VAULT_STORE,'readwrite');
+      tx.objectStore(GV_VAULT_STORE).clear();
+      tx.oncomplete=()=>resolve();
+      tx.onerror=()=>reject(tx.error);
+    });
+  }catch{}finally{try{db?.close()}catch{}}
+}
+function gvFmtRemaining(expiresAt){
+  const ms=Math.max(0,(Number(expiresAt)||0)-Date.now());
+  const h=Math.floor(ms/3600000);
+  const m=Math.floor((ms%3600000)/60000);
+  if(h<=0&&m<=0)return 'သက်တမ်းကုန်ခါနီး';
+  return `${h}နာရီ ${m}မိနစ်`;
+}
+function gvSyncVaultPlayBtns(){
+  document.querySelectorAll('[data-gvv-play]').forEach(b=>{
+    const on=gvVaultPlayingId===b.dataset.gvvPlay&&gvVaultAudio&&!gvVaultAudio.paused;
+    b.textContent=on?'⏸ ရပ်':'▶ နားထောင်';
+  });
+}
+async function gvRenderVault(){
+  const list=document.getElementById('gvVaultList');
+  const sum=document.getElementById('gvVaultSummary');
+  const tog=document.getElementById('gvAutoSaveToggle');
+  if(tog)tog.checked=gvIsAutoSaveEnabled();
+  if(!list)return;
+  const rows=await gvVaultListAll();
+  const totalBytes=rows.reduce((a,r)=>a+(Number(r.sizeBytes)||0),0);
+  const totalMb=totalBytes>=1024*1024?`${(totalBytes/(1024*1024)).toFixed(1)} MB`:`${Math.round(totalBytes/1024)} KB`;
+  if(sum)sum.textContent=`သိမ်းထားသော ဖိုင်: ${rows.length} ဖိုင် • ${rows.length?totalMb:'0 KB'}`;
+  if(!rows.length){
+    list.innerHTML='<div class="bg-main/60 border border-dashed border-subtle rounded-xl p-5 text-center text-xs text-slate-400">သိမ်းထားသော ဖိုင် မရှိသေးပါ — အသံထုတ်ပြီးတိုင်း ၂ ရက်တိတိ Auto သိမ်းပေးပါမည်</div>';
+    return;
+  }
+  const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  list.innerHTML=rows.map(r=>{
+    const sz=r.sizeBytes>=1024*1024?`${(r.sizeBytes/(1024*1024)).toFixed(2)} MB`:`${Math.max(1,Math.round(r.sizeBytes/1024))} KB`;
+    const dt=new Date(r.createdAt).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+    const hasSrt=!!r.srtText;
+    return `<div class="bg-main border border-subtle rounded-xl p-3 space-y-2">
+      <div class="flex items-start justify-between gap-2">
+        <div class="min-w-0">
+          <div class="text-xs font-bold text-slate-100 truncate">${esc(r.wavName)}.wav</div>
+          <div class="text-[11px] text-slate-400 truncate mt-0.5">${esc(r.voice)} • ${gvShortTime(r.duration)} • ${sz} • ${hasSrt?`SRT ${r.cueCount} ပိုင်း`:'အသံ Only'}</div>
+          <div class="text-[10px] text-emerald-400 mt-0.5">သိမ်းချိန်: ${dt} • ကျန်ချိန်: ${gvFmtRemaining(r.expiresAt)}</div>
+        </div>
+        <button type="button" data-gvv-del="${esc(r.id)}" class="px-2 py-1 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30 text-[10px] font-bold shrink-0">ဖျက်</button>
+      </div>
+      <div class="grid ${hasSrt?'grid-cols-3':'grid-cols-2'} gap-1.5">
+        <button type="button" data-gvv-play="${esc(r.id)}" class="min-h-[34px] px-2 py-1 rounded-lg accent-bg text-black text-[11px] font-bold whitespace-nowrap">${gvVaultPlayingId===r.id&&gvVaultAudio&&!gvVaultAudio.paused?'⏸ ရပ်':'▶ နားထောင်'}</button>
+        <button type="button" data-gvv-wav="${esc(r.id)}" class="min-h-[34px] px-2 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold whitespace-nowrap">⬇ WAV</button>
+        ${hasSrt?`<button type="button" data-gvv-srt="${esc(r.id)}" class="min-h-[34px] px-2 py-1 rounded-lg bg-sky-600 text-white text-[11px] font-bold whitespace-nowrap">⬇ SRT</button>`:''}
+      </div>
+    </div>`;
+  }).join('');
+
+  list.querySelectorAll('[data-gvv-play]').forEach(b=>b.addEventListener('click',()=>{
+    const id=b.dataset.gvvPlay,rec=rows.find(x=>x.id===id);
+    if(!rec?.wavBlob)return;
+    if(gvVaultPlayingId===id&&gvVaultAudio){
+      if(gvVaultAudio.paused){
+        try{gvPreviewAudio?.pause();gvAudio?.pause()}catch{}
+        gvVaultAudio.play().catch(()=>showToast('အသံဖွင့်မရပါ'));
+      }else{
+        gvVaultAudio.pause();
+      }
+      gvSyncVaultPlayBtns();
+      return;
+    }
+    gvStopAllAudio(false);
+    if(gvVaultAudioUrl){try{URL.revokeObjectURL(gvVaultAudioUrl)}catch{}gvVaultAudioUrl=null}
+    gvVaultAudioUrl=URL.createObjectURL(rec.wavBlob);
+    gvVaultAudio=new Audio(gvVaultAudioUrl);
+    gvVaultPlayingId=id;
+    gvVaultAudio.addEventListener('play',gvSyncVaultPlayBtns);
+    gvVaultAudio.addEventListener('pause',gvSyncVaultPlayBtns);
+    gvVaultAudio.addEventListener('ended',()=>{gvVaultPlayingId=null;gvSyncVaultPlayBtns()});
+    gvVaultAudio.play().catch(()=>showToast('အသံဖွင့်မရပါ'));
+  }));
+  list.querySelectorAll('[data-gvv-wav]').forEach(b=>b.addEventListener('click',()=>{
+    const rec=rows.find(x=>x.id===b.dataset.gvvWav);
+    if(rec?.wavBlob){gvTriggerDownload(rec.wavBlob,`${rec.wavName||'Khun Hla Recap'}.wav`);showToast('✓ WAV ဒေါင်းလုဒ် စတင်ပါပြီ')}
+  }));
+  list.querySelectorAll('[data-gvv-srt]').forEach(b=>b.addEventListener('click',()=>{
+    const rec=rows.find(x=>x.id===b.dataset.gvvSrt);
+    if(rec?.srtText){gvTriggerDownload(new Blob([rec.srtText],{type:'text/plain;charset=utf-8'}),`${rec.srtName||'Khun Hla Recap'}.srt`);showToast('✓ SRT ဒေါင်းလုဒ် စတင်ပါပြီ')}
+  }));
+  list.querySelectorAll('[data-gvv-del]').forEach(b=>b.addEventListener('click',async()=>{
+    await gvVaultDelete(b.dataset.gvvDel);
+    await gvRenderVault();
+    showToast('ဖိုင် ဖျက်ပြီးပါပြီ');
+  }));
+}
+(function initGvSettingsModal(){
+  const modal=document.getElementById('gvSettingsModal');
+  const openBtn=document.getElementById('gvSettingsBtn');
+  const closeBtn=document.getElementById('gvCloseSettingsModal');
+  const tog=document.getElementById('gvAutoSaveToggle');
+  const clearBtn=document.getElementById('gvVaultClearAllBtn');
+  if(!modal||!openBtn)return;
+  gvVaultPruneExpired();
+  openBtn.addEventListener('click',async()=>{
+    modal.classList.remove('hidden');
+    await gvRenderVault();
+    if(typeof lucide!=='undefined')lucide.createIcons();
+  });
+  const closeModal=()=>{modal.classList.add('hidden')};
+  closeBtn?.addEventListener('click',closeModal);
+  modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});
+  tog?.addEventListener('change',()=>{
+    gvSavePrefs({autoSave48h:!!tog.checked});
+    showToast(tog.checked?'၂ ရက် Auto သိမ်း ဖွင့်ထားပါပြီ':'၂ ရက် Auto သိမ်း ပိတ်ထားပါပြီ');
+  });
+  clearBtn?.addEventListener('click',async()=>{
+    await gvVaultClearAll();
+    await gvRenderVault();
+    showToast('သိမ်းထားသော ဖိုင်အားလုံး ရှင်းပြီးပါပြီ');
+  });
+})();
 
       // Room 2 Events
       document.getElementById('srtUploadBox').addEventListener('click', () => document.getElementById('srtFileInput').click());
