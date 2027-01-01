@@ -140,12 +140,9 @@
 
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    #room-3 select option { background: #12141d; color: #f8fafc; }
+    #room-2 select option { background: #12141d; color: #f8fafc; }
+    #room-1 select option { background: #12141d; color: #f8fafc; }
   </style>
-<link rel="manifest" href="./manifest.json">
-<link rel="icon" href="./icon-192.png">
-<link rel="apple-touch-icon" href="./icon-192.png">
-<meta name="theme-color" content="#0a0a0e">
 </head>
 <body data-theme="gold" class="min-h-screen flex flex-col">
 
@@ -310,83 +307,436 @@
     <!-- ========================================================= -->
     <!-- ROOM 1: GEMINI VOICE                                      -->
     <!-- ========================================================= -->
-    <section id="room-1" class="room-view hidden flex-1 p-3 sm:p-4 space-y-4 pb-10">
+    <section id="room-1" class="room-view hidden flex-1 p-3 sm:p-4 space-y-4 pb-12">
+      <!-- Header -->
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
+        <div class="min-w-0">
           <h2 class="text-lg font-bold">1. Gemini Voice Studio</h2>
-          <p class="text-xs text-slate-400">Gemini အသံ ၃၀ ဖြင့် မြန်မာ/နိုင်ငံတကာ Voice-over ထုတ်မည် (Key မကုန်ဘဲ နမူနာနားထောင်နိုင်သည်)</p>
+          <p class="text-xs text-slate-400">Gemini အသံ ၃၀ • စတိုင် ၁၅ • ခံစားချက် ၁၉ • Vocal Tags ၁၇ • Live Sync WAV + SRT</p>
         </div>
-        <span class="px-2.5 py-1 rounded-lg accent-soft accent-text text-xs font-semibold">30 Voices Ready</span>
+        <span id="gvSelectedVoiceBadge" class="px-2.5 py-1 rounded-lg accent-soft accent-text border accent-border text-xs font-bold shrink-0">Kore • အမျိုးသမီး</span>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div class="lg:col-span-7 bg-surface border border-subtle rounded-2xl p-4 space-y-3">
-          <div class="flex items-center justify-between">
-            <label class="text-xs font-semibold text-slate-300">အသံထုတ်မည့် စာသား (Script)</label>
-            <span id="gvCharCount" class="text-[11px] text-slate-400">0 လုံး • ~0:12</span>
-          </div>
-          <textarea id="gvScriptInput" rows="6" class="w-full bg-main border border-subtle rounded-xl p-3 text-sm text-slate-100 focus:outline-none focus:border-amber-500/60" placeholder="ဒီမှာ စာသားထည့်ပါ...">မင်္ဂလာပါ Khun Hla Recap Studio ကနေ ကြိုဆိုပါတယ်။ ဒီနေ့တော့ သည်းထိတ်ရင်ဖို ဇာတ်ကားကောင်းလေးတစ်ပုဒ်ကို အတိုချုံးပြီး ပြန်လည်တင်ဆက်ပေးသွားမှာ ဖြစ်ပါတယ်။</textarea>
-
-          <div>
-            <div class="text-xs font-semibold text-slate-300 mb-2">အသံစတိုင် / ခံစားချက် (Emotion)</div>
-            <div id="gvEmotionPills" class="flex flex-wrap gap-1.5"></div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-            <div class="bg-elevated rounded-xl p-3 border border-subtle">
-              <div class="flex justify-between text-xs mb-1.5">
-                <span class="text-slate-300">အမြန်နှုန်း (Speed)</span>
-                <span id="gvSpeedVal" class="font-bold accent-text">1.10x</span>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- LEFT / TOP COLUMN: Voice Picker + Presets -->
+        <div class="lg:col-span-5 space-y-4 min-w-0">
+          <!-- Card 1: 30 Voices Selector -->
+          <div class="bg-surface border border-subtle rounded-2xl p-3.5 sm:p-4 space-y-3 min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-sm font-bold flex items-center gap-1.5">
+                <i data-lucide="mic" class="w-4 h-4 accent-text"></i>
+                <span>အသံရွေးချယ်ရန်</span>
               </div>
-              <input id="gvSpeedRange" type="range" min="0.7" max="1.6" step="0.05" value="1.1" class="w-full" />
+              <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-semibold shrink-0">Key မကုန် Preview</span>
             </div>
-            <div class="bg-elevated rounded-xl p-3 border border-subtle">
-              <div class="flex justify-between text-xs mb-1.5">
-                <span class="text-slate-300">အသံအနိမ့်အမြင့် (Pitch)</span>
-                <span id="gvPitchVal" class="font-bold accent-text">+0%</span>
-              </div>
-              <input id="gvPitchRange" type="range" min="-20" max="20" step="2" value="0" class="w-full" />
-            </div>
-          </div>
 
-          <div class="flex flex-wrap gap-2 pt-2">
-            <button id="gvGenerateBtn" type="button" class="flex-1 min-w-[160px] py-2.5 px-4 rounded-xl accent-bg text-black font-bold text-sm flex items-center justify-center gap-2 active:scale-95 transition">
-              <i data-lucide="audio-waveform" class="w-4 h-4"></i>
-              <span>Gemini အသံထုတ်မယ်</span>
-            </button>
-            <button id="gvSendToStudioBtn" type="button" class="py-2.5 px-4 rounded-xl bg-elevated border border-subtle text-xs font-semibold hover:border-white/25 transition">
-              Recap Studio ထဲပို့
-            </button>
+            <input id="gvVoiceSearch" type="text" placeholder="အသံအမည် သို့မဟုတ် ပုံစံ ရှာရန်..." class="w-full px-3 py-2.5 rounded-xl bg-main border border-subtle text-sm sm:text-xs text-slate-100 focus:outline-none focus:border-amber-500/60" />
+
+            <!-- Gender & Category Filter Pills -->
+            <div id="gvVoiceFilters" class="flex flex-wrap gap-1.5"></div>
+
+            <!-- 30 Voices List (1st shown by default, rest inside More) -->
+            <div id="gvVoiceList" class="space-y-1.5"></div>
+            <div id="gvVoiceMoreWrap"></div>
+
+            <p class="text-[11px] text-slate-400 leading-relaxed">AI အသံများ ၁ ခါနားထောင်ကြည့်က ဖိုင်ထဲကတိုက်ရိုက်ဖွင့်၍ API Key မကုန်ပါ။</p>
+
+            <!-- Real Key Pool Status Bar -->
+            <div class="bg-main border border-subtle rounded-xl p-2.5 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-[11px] font-bold text-slate-200">API Key Pool အခြေအနေ</div>
+                <div id="gvKeyPoolStatus" class="text-[11px] text-emerald-400 truncate">Gemini Key 0 ခု • Groq Key 0 ခု</div>
+              </div>
+              <button id="gvManageKeysBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-elevated border border-subtle text-[11px] font-semibold hover:border-white/25 shrink-0">Keys စီမံရန်</button>
+            </div>
           </div>
 
-          <!-- Generated Audio Result Card -->
-          <div id="gvResultBox" class="hidden bg-main border accent-border rounded-xl p-3 space-y-2">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2">
-                <span class="w-8 h-8 rounded-lg accent-soft accent-text flex items-center justify-center"><i data-lucide="music" class="w-4 h-4"></i></span>
-                <div>
-                  <div id="gvResultTitle" class="text-xs font-bold">khunhla_voice_zephyr.wav</div>
-                  <div id="gvResultMeta" class="text-[11px] text-slate-400">24kHz Stereo • Saved to Folder</div>
-                </div>
-              </div>
-              <div class="flex items-center gap-1.5">
-                <button id="gvPlayOutputBtn" type="button" class="px-3 py-1.5 rounded-lg accent-bg text-black text-xs font-bold">▶ နားထောင်</button>
-                <button id="gvDownloadOutputBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-elevated border border-subtle text-xs">WAV သိမ်း</button>
-              </div>
+          <!-- Card 2: Saved Presets (Voice + Style + Emotion) -->
+          <div class="bg-surface border border-subtle rounded-2xl p-3.5 sm:p-4 space-y-2.5 min-w-0">
+            <div class="text-xs font-bold flex items-center gap-1.5">
+              <span>⭐</span>
+              <span>သိမ်းထားသော Preset များ (Voice + Style + Emotion)</span>
             </div>
-            <div class="w-full h-1.5 bg-elevated rounded-full overflow-hidden">
-              <div id="gvProgressBar" class="h-full accent-bg transition-all duration-300" style="width: 100%"></div>
+            <div class="flex gap-2">
+              <input id="gvPresetName" type="text" placeholder="Preset နာမည် (ဥပမာ - ဟာသ TikTok)" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-main border border-subtle text-sm sm:text-xs text-slate-100 focus:outline-none focus:border-amber-500/60" />
+              <button id="gvSavePresetBtn" type="button" class="px-3 py-2 rounded-xl accent-bg text-black font-bold text-xs shrink-0 active:scale-95 transition">Preset သိမ်းမည်</button>
             </div>
+            <div id="gvPresetList" class="flex flex-wrap gap-1.5"></div>
           </div>
         </div>
 
-        <div class="lg:col-span-5 bg-surface border border-subtle rounded-2xl p-4 flex flex-col max-h-[540px]">
-          <div class="flex items-center justify-between mb-2">
-            <div class="text-xs font-bold">Gemini အသံ ၃၀ ရွေးချယ်ရန်</div>
-            <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400">Key မကုန် Preview</span>
+        <!-- RIGHT / MAIN COLUMN: Styles + Emotion + Tags + Script + Mode + Studio Player -->
+        <div class="lg:col-span-7 space-y-4 min-w-0">
+          <!-- Card 3: 15 Content Styles Grid -->
+          <div class="bg-surface border border-subtle rounded-2xl p-3.5 sm:p-4 space-y-3 min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs font-bold flex items-center gap-1.5">
+                <i data-lucide="clapperboard" class="w-4 h-4 accent-text"></i>
+                <span>အကြောင်းအရာ ပုံစံရွေးချယ်ရန် (Content Style ၁၅ မျိုး)</span>
+              </div>
+              <button id="gvInsertSampleBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[11px] font-semibold active:scale-95 transition">✨ နမူနာစာသားထည့်ရန်</button>
+            </div>
+            <div id="gvStyleGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+            <div id="gvStyleMoreWrap"></div>
           </div>
-          <input id="gvVoiceSearch" type="text" placeholder="အသံနာမည် ရှာမယ်..." class="w-full mb-2.5 px-3 py-2 rounded-xl bg-main border border-subtle text-xs focus:outline-none focus:border-amber-500/60" />
-          <div id="gvVoiceList" class="flex-1 overflow-y-auto space-y-1.5 pr-1"></div>
+
+          <!-- Card 4: 19 Emotions + Speed + Pitch + 6 Intensities + Custom Instruction + 17 Vocal Tags -->
+          <div class="bg-surface border border-subtle rounded-2xl p-3.5 sm:p-4 space-y-3.5 min-w-0">
+            <div class="text-xs font-bold flex items-center gap-1.5">
+              <i data-lucide="sparkles" class="w-4 h-4 accent-text"></i>
+              <span>ခံစားချက်နှင့် အသံနေအသံထား (Emotion & Delivery)</span>
+            </div>
+
+            <div id="gvEmotionPills" class="flex flex-wrap gap-1.5"></div>
+            <div id="gvEmotionMoreWrap"></div>
+
+            <!-- Speed + Quick Presets + Pitch -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="bg-elevated rounded-xl p-3 border border-subtle space-y-2">
+                <div class="flex justify-between text-xs">
+                  <span class="text-slate-300">အသံ Speed (မူလအသံအမှတ်)</span>
+                  <span id="gvSpeedVal" class="font-bold accent-text">1.00x (ပုံမှန်)</span>
+                </div>
+                <input id="gvSpeedRange" type="range" min="0.7" max="1.6" step="0.05" value="1.0" class="w-full" />
+                <div id="gvSpeedPresets" class="grid grid-cols-5 gap-1"></div>
+              </div>
+              <div class="bg-elevated rounded-xl p-3 border border-subtle space-y-2 flex flex-col justify-between">
+                <div class="flex justify-between text-xs">
+                  <span class="text-slate-300">အသံအနိမ့်အမြင့် (Pitch)</span>
+                  <span id="gvPitchVal" class="font-bold accent-text">+0%</span>
+                </div>
+                <input id="gvPitchRange" type="range" min="-20" max="20" step="2" value="0" class="w-full" />
+                <div class="text-[10px] text-slate-400">အနိမ့် (-20%) • ပုံမှန် (0%) • အမြင့် (+20%)</div>
+              </div>
+            </div>
+
+            <!-- 6-level Intensity Grid -->
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-xs">
+                <span class="text-slate-300 font-semibold">အသံအား / လေသံ</span>
+                <span id="gvIntensityVal" class="font-bold accent-text">ပုံမှန်</span>
+              </div>
+              <div id="gvIntensityGrid" class="grid grid-cols-3 gap-1.5"></div>
+            </div>
+
+            <!-- Optional Custom Instruction -->
+            <div class="space-y-1">
+              <label for="gvCustomNote" class="text-[11px] text-slate-400 block">အထူးညွှန်ကြားချက် (Optional)</label>
+              <input id="gvCustomNote" type="text" placeholder="ဥပမာ - ပီသပြတ်သားစွာ ဖတ်ပါ..." class="w-full px-3 py-2 rounded-xl bg-main border border-subtle text-sm sm:text-xs text-slate-100 focus:outline-none focus:border-amber-500/60" />
+            </div>
+
+            <!-- 17 Vocal Tags -->
+            <div class="space-y-1.5 pt-1 border-t border-subtle">
+              <div class="text-[11px] font-semibold text-slate-300">✨ အသံအချို့သင်္ကေတများ ထည့်ရန် (Vocal Tags ၁၇ ခု — စာသားထဲ နှိပ်ထည့်ပါ)</div>
+              <div id="gvVocalTags" class="flex flex-wrap gap-1.5"></div>
+            </div>
+          </div>
+
+          <!-- Card 5: Script Input + Settings + Gemini Organizer + Stats -->
+          <div class="bg-surface border border-subtle rounded-2xl p-3.5 sm:p-4 space-y-3 min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-xs font-bold">📝 အသံထုတ်မည့် စာသား (စာလုံးရေ ၅၀,၀၀၀ အထိ)</div>
+              <span id="gvCharCount" class="text-[11px] text-slate-400 shrink-0">0 / 50,000</span>
+            </div>
+
+            <!-- Language, Chunk Size, SRT Line Length -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <div class="min-w-0">
+                <label for="gvLangPickerBtn" class="text-[10px] text-slate-400 block mb-1">ဘာသာစကား</label>
+                <select id="gvLangSelect" class="hidden" aria-hidden="true">
+                  <option value="my">မြန်မာ (Burmese)</option>
+                  <option value="en">English</option>
+                  <option value="th">ไทย (Thai)</option>
+                  <option value="zh">中文 (Chinese)</option>
+                  <option value="ja">日本語 (Japanese)</option>
+                  <option value="ko">한국어 (Korean)</option>
+                </select>
+                <button id="gvLangPickerBtn" type="button" class="w-full min-h-[40px] bg-gradient-to-r from-[#181b28] via-[#141724] to-[#17162a] border border-purple-500/35 hover:border-purple-400/60 rounded-xl px-2.5 py-2 text-sm sm:text-xs font-bold text-slate-100 flex items-center justify-between gap-1.5 shadow-inner active:scale-[0.99] transition">
+                  <span class="flex items-center gap-1.5 truncate">
+                    <span class="w-1.5 h-1.5 rounded-full bg-purple-400 shrink-0"></span>
+                    <span id="gvLangPickerLabel" class="truncate">မြန်မာ (Burmese)</span>
+                  </span>
+                  <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-purple-400 shrink-0"></i>
+                </button>
+              </div>
+              <div class="min-w-0">
+                <label for="gvChunkPickerBtn" class="text-[10px] text-slate-400 block mb-1">Chunk အရွယ်အစား (၆ မျိုး)</label>
+                <div class="flex gap-1.5">
+                  <select id="gvChunkSize" class="hidden" aria-hidden="true">
+                    <option value="900">Chunk: 900</option>
+                    <option value="1500">Chunk: 1,500</option>
+                    <option value="2000">Chunk: 2,000</option>
+                    <option value="2500" selected>Chunk: 2,500</option>
+                    <option value="3000">Chunk: 3,000</option>
+                    <option value="3500">Chunk: 3,500</option>
+                  </select>
+                  <button id="gvChunkPickerBtn" type="button" class="flex-1 min-w-0 min-h-[40px] bg-gradient-to-r from-[#181b28] via-[#141724] to-[#1e1912] border border-amber-500/35 hover:border-amber-400/60 rounded-xl px-2.5 py-2 text-sm sm:text-xs font-bold text-slate-100 flex items-center justify-between gap-1.5 shadow-inner active:scale-[0.99] transition">
+                    <span class="flex items-center gap-1.5 truncate">
+                      <span class="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"></span>
+                      <span id="gvChunkPickerLabel" class="truncate">Chunk: 2,500</span>
+                    </span>
+                    <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
+                  </button>
+                  <button id="gvSaveChunkBtn" type="button" class="px-2.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[11px] font-bold shrink-0">Save</button>
+                </div>
+              </div>
+              <div class="min-w-0">
+                <label for="gvSrtLenPickerBtn" class="text-[10px] text-slate-400 block mb-1">SRT စာတန်းအရှည်</label>
+                <div class="flex gap-1.5">
+                  <select id="gvSrtLen" class="hidden" aria-hidden="true">
+                    <option value="14">SRT: အနည်းဆုံး (~၁၄ လုံး)</option>
+                    <option value="20">SRT: အတိုဆုံး (~၂၀ လုံး)</option>
+                    <option value="26" selected>SRT: တိုတို (TikTok ~၂၆ လုံး)</option>
+                    <option value="36">SRT: ပုံမှန် (~၃၆ လုံး)</option>
+                    <option value="52">SRT: YouTube (~၅၂ လုံး)</option>
+                  </select>
+                  <button id="gvSrtLenPickerBtn" type="button" class="flex-1 min-w-0 min-h-[40px] bg-gradient-to-r from-[#181b28] via-[#141724] to-[#111e2b] border border-sky-500/35 hover:border-sky-400/60 rounded-xl px-2.5 py-2 text-sm sm:text-xs font-bold text-slate-100 flex items-center justify-between gap-1.5 shadow-inner active:scale-[0.99] transition">
+                    <span class="flex items-center gap-1.5 truncate">
+                      <span class="w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0"></span>
+                      <span id="gvSrtLenPickerLabel" class="truncate">SRT: တိုတို (TikTok ~၂၆ လုံး)</span>
+                    </span>
+                    <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-sky-400 shrink-0"></i>
+                  </button>
+                  <button id="gvSaveSrtLenBtn" type="button" class="px-2.5 rounded-xl bg-sky-500/20 text-sky-300 border border-sky-500/30 text-[11px] font-bold shrink-0">Save</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Gemini Script Organizer Sub-card -->
+            <div class="bg-main border border-subtle rounded-xl p-3 space-y-2.5">
+              <div class="text-[11px] text-slate-300 font-semibold">✨ Gemini ဖြင့် Script စီမည် (သဘာဝကျအောင် စီပေး / ဘာသာပြန် / Tag ထည့်)</div>
+              <div class="flex gap-1.5">
+                <input id="gvPolishPrompt" type="text" placeholder="Gemini စာစီရန် စိတ်ကြိုက်ခိုင်းစေပါ (ဥပမာ - သတင်းစတိုင်...)" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-surface border border-subtle text-sm sm:text-xs text-slate-100 focus:outline-none focus:border-amber-500/60" />
+                <button id="gvMorePromptsBtn" type="button" class="px-3 py-2 rounded-xl bg-violet-500/20 text-violet-300 border border-violet-500/40 text-xs font-bold shrink-0">More</button>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <select id="gvPolishLang" class="min-h-[36px] bg-surface border border-subtle rounded-lg px-2.5 py-1.5 text-xs text-slate-100">
+                  <option value="auto">Auto (အရင်းအတိုင်း)</option>
+                  <option value="Burmese">မြန်မာ (Burmese)</option>
+                  <option value="English">English</option>
+                  <option value="Thai">ไทย (Thai)</option>
+                  <option value="Chinese">中文 (Chinese)</option>
+                  <option value="Japanese">日本語 (Japanese)</option>
+                  <option value="Korean">한국어 (Korean)</option>
+                </select>
+                <div class="flex items-center gap-3">
+                  <button id="gvUndoPolishBtn" type="button" class="hidden px-2.5 py-1 rounded-lg bg-elevated border border-subtle text-[11px] text-amber-300 font-semibold">↩ မူလစာသား</button>
+                  <label class="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer select-none">
+                    <input id="gvPolishAddTags" type="checkbox" checked class="rounded accent-amber-500" />
+                    <span>Tag ထပ်</span>
+                  </label>
+                </div>
+              </div>
+              <button id="gvPolish" type="button" class="w-full min-h-[40px] py-2 px-3 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 active:scale-[0.99] transition">
+                <span>✨ Gemini ဖြင့် Script စီမည်</span>
+              </button>
+              <div id="gvPolishProgWrap" class="hidden space-y-1">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span id="gvPolishProgLabel" class="text-violet-300 truncate">Script စီနေပါတယ်...</span>
+                  <span id="gvPolishProgMeta" class="font-mono text-slate-400 shrink-0">0.0s</span>
+                </div>
+                <div class="w-full h-1.5 bg-surface rounded-full overflow-hidden">
+                  <div id="gvPolishProgBar" class="h-full bg-violet-500 transition-all duration-200" style="width: 0%"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Main Script Textarea -->
+            <div class="space-y-1.5">
+              <textarea id="gvScriptInput" rows="6" maxlength="50000" class="w-full bg-main border border-subtle rounded-xl p-3 text-sm text-slate-100 leading-relaxed focus:outline-none focus:border-amber-500/60" placeholder="အသံထုတ်မည့် စာသားကို ဒီမှာထည့်ပါ..."></textarea>
+              <div class="flex items-center justify-between gap-2">
+                <span id="gvStatsSummary" class="text-[11px] text-slate-400 truncate">အပိုင်း 0 ပိုင်း (Chunk: 2,500)</span>
+                <button id="gvClearScriptBtn" type="button" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30 text-[11px] font-semibold shrink-0">အားလုံးဖျက်မယ်</button>
+              </div>
+            </div>
+
+            <!-- Generation Mode Selector (WAV Only vs WAV + SRT) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+              <button type="button" data-gvmode="wav" class="gv-mode-btn min-h-[42px] px-3 py-2 rounded-xl border border-subtle bg-main text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                <span>🔊</span>
+                <span>အသံ Only (Gemini WAV)</span>
+              </button>
+              <button type="button" data-gvmode="wav_srt" class="gv-mode-btn min-h-[42px] px-3 py-2 rounded-xl border accent-border accent-soft text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                <span>🎬</span>
+                <span>Gemini AI (WAV + SRT)</span>
+              </button>
+            </div>
+
+            <!-- Generate + Cancel Row -->
+            <div class="flex gap-2">
+              <button id="gvGenerateBtn" type="button" class="flex-1 min-h-[46px] py-2.5 px-4 rounded-xl accent-bg text-black font-bold text-sm flex items-center justify-center gap-2 active:scale-[0.99] transition">
+                <i data-lucide="audio-waveform" class="w-4 h-4"></i>
+                <span>✨ အသံ + SRT ထုတ်လုပ်မည်</span>
+              </button>
+              <button id="gvCancelBtn" type="button" class="hidden min-h-[46px] px-4 rounded-xl bg-rose-600 text-white font-bold text-xs shrink-0 active:scale-95 transition">ရပ်တန့်မည်</button>
+            </div>
+
+            <!-- Live Progress Bar (Real chunks + Elapsed timer) -->
+            <div id="gvGenProgWrap" class="hidden bg-main border border-subtle rounded-xl p-2.5 space-y-1.5">
+              <div class="flex items-center justify-between gap-2 text-[11px]">
+                <span id="gvGenProgLabel" class="accent-text font-semibold truncate">အသံထုတ်နေပါတယ်...</span>
+                <span id="gvGenProgMeta" class="font-mono text-slate-300 shrink-0">0.0s • 0%</span>
+              </div>
+              <div class="w-full h-2 bg-elevated rounded-full overflow-hidden">
+                <div id="gvProgressBar" class="h-full accent-bg transition-all duration-200" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 6: Studio Player + Real Waveform + Live Synced Subtitle + Interactive SRT Cue Editor -->
+          <div id="gvResultBox" class="hidden bg-surface border accent-border rounded-2xl p-3.5 sm:p-4 space-y-3.5 min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-sm font-bold flex items-center gap-1.5">
+                  <i data-lucide="headphones" class="w-4 h-4 accent-text"></i>
+                  <span>အသံဖွင့်စက် (Studio Player)</span>
+                </div>
+                <div id="gvResultMeta" class="text-[11px] text-slate-400 truncate"></div>
+              </div>
+              <span id="gvResultTitle" class="hidden"></span>
+            </div>
+
+            <!-- Editable Filenames -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div class="flex items-center bg-main border border-subtle rounded-xl px-2.5 py-1.5 gap-1.5">
+                <span class="text-[11px] text-emerald-400 font-semibold shrink-0">အသံနာမည်</span>
+                <input id="gvWavFileName" type="text" value="Khun Hla Recap" class="flex-1 min-w-0 bg-transparent text-xs text-slate-100 focus:outline-none" />
+                <span class="text-[11px] text-slate-400 font-mono shrink-0">.wav</span>
+              </div>
+              <div class="flex items-center bg-main border border-subtle rounded-xl px-2.5 py-1.5 gap-1.5">
+                <span class="text-[11px] text-sky-400 font-semibold shrink-0">SRT နာမည်</span>
+                <input id="gvSrtFileName" type="text" value="Khun Hla Recap" class="flex-1 min-w-0 bg-transparent text-xs text-slate-100 focus:outline-none" />
+                <span class="text-[11px] text-slate-400 font-mono shrink-0">.srt</span>
+              </div>
+            </div>
+
+            <!-- Download & Studio Handoff Buttons -->
+            <div class="grid grid-cols-3 gap-1.5">
+              <button id="gvDownloadOutputBtn" type="button" class="min-h-[40px] px-2.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold whitespace-nowrap">⬇ WAV ဒေါင်းရန်</button>
+              <button id="gvDownloadSrtBtn" type="button" class="min-h-[40px] px-2.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold whitespace-nowrap">⬇ SRT ဒေါင်းရန်</button>
+              <button id="gvSendToStudioBtn" type="button" class="min-h-[40px] px-2.5 py-2 rounded-xl bg-elevated border border-subtle text-xs font-bold hover:border-white/25 whitespace-nowrap">🎬 Studio ပို့</button>
+            </div>
+
+            <!-- Real Audio Metrics Row -->
+            <div id="gvMetricsRow" class="flex flex-wrap gap-1.5 text-[11px]"></div>
+
+            <!-- Real PCM Waveform Canvas -->
+            <div class="bg-main border border-subtle rounded-xl p-2">
+              <canvas id="gvWaveCanvas" class="w-full h-16 block cursor-pointer rounded-lg"></canvas>
+            </div>
+
+            <!-- Live Synced Subtitle Display Box -->
+            <div id="gvLiveSubBox" class="bg-main border border-subtle rounded-xl px-3 py-3 min-h-[52px] flex items-center justify-center text-center text-sm font-bold text-amber-300 leading-snug">
+              အသံဖွင့်လိုက်ပါက စာတန်းထိုး Live ပေါ်လာပါမည်
+            </div>
+
+            <!-- Player Transport Bar -->
+            <div class="bg-main border border-subtle rounded-xl p-2.5 flex items-center gap-2.5">
+              <button id="gvPlayOutputBtn" type="button" class="w-10 h-10 rounded-full accent-bg text-black font-bold text-sm flex items-center justify-center shrink-0">▶</button>
+              <div class="flex-1 min-w-0 space-y-1">
+                <input id="gvSeekBar" type="range" min="0" max="100" step="0.1" value="0" class="w-full" />
+                <div class="flex justify-between text-[11px] font-mono text-slate-400">
+                  <span id="gvCurTime">0:00</span>
+                  <span id="gvTotTime">0:00</span>
+                </div>
+              </div>
+              <select id="gvPlayerSpeed" class="min-h-[34px] bg-elevated border border-subtle rounded-lg px-2 py-1 text-xs font-bold text-slate-100 shrink-0">
+                <option value="0.75">0.75x</option>
+                <option value="1" selected>1.0x</option>
+                <option value="1.25">1.25x</option>
+                <option value="1.5">1.5x</option>
+              </select>
+            </div>
+
+            <!-- Interactive Synced SRT Cue Editor -->
+            <div id="gvSrtPanel" class="hidden bg-main border border-subtle rounded-xl p-3 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="text-xs font-bold flex items-center gap-1.5">
+                  <span>🎯 အချိန်ကိုက်ညှိပြီးသား SRT စာတန်းထိုး</span>
+                  <span id="gvSrtCueCount" class="text-[11px] text-sky-400 font-mono">0 ပိုင်း</span>
+                </div>
+                <button id="gvCopySrtBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-elevated border border-subtle text-[11px] font-semibold hover:border-white/25">📋 SRT ကူးယူရန်</button>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                <span class="text-slate-400">အချိန်ညှိ:</span>
+                <button id="gvShiftMinus" type="button" class="px-2.5 py-1 rounded-lg bg-elevated border border-subtle font-mono">-0.2s</button>
+                <button id="gvShiftReset" type="button" class="px-2.5 py-1 rounded-lg bg-elevated border border-subtle font-mono accent-text">+0.0s</button>
+                <button id="gvShiftPlus" type="button" class="px-2.5 py-1 rounded-lg bg-elevated border border-subtle font-mono">+0.2s</button>
+              </div>
+              <div id="gvSrtCueList" class="space-y-1.5 max-h-[260px] overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Prompt Templates Modal ("More" button) -->
+      <div id="gvPromptModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
+        <div class="w-full max-w-md max-h-[84vh] rounded-2xl border border-purple-500/35 shadow-2xl flex flex-col overflow-hidden" style="background: linear-gradient(155deg, #171b2a 0%, #10131e 55%, #1b1426 100%);">
+          <div class="px-4 py-3.5 border-b border-white/10 flex items-center justify-between gap-2 bg-white/[0.02]">
+            <div class="min-w-0">
+              <div class="text-sm font-bold text-slate-100 truncate">✨ အသင့်သုံး စာစီညွှန်ကြားချက်များ</div>
+              <div class="text-[11px] text-slate-400 truncate mt-0.5">ခေါင်းစဉ်နှိပ်ပြီး ရွေးပါ • အသေးစိတ်ကြည့်ရန် ဘေးက More နှိပ်ပါ</div>
+            </div>
+            <button id="gvClosePromptModal" type="button" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 font-bold shrink-0">✕</button>
+          </div>
+          <div id="gvPromptTemplateList" class="p-3 space-y-2 overflow-y-auto"></div>
+        </div>
+      </div>
+
+      <!-- Styled Custom Language Modal (Background Box) -->
+      <div id="gvLangModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-end sm:items-center justify-center p-3">
+        <div class="w-full max-w-md rounded-2xl border border-purple-500/35 shadow-2xl overflow-hidden" style="background: linear-gradient(155deg, #171b2a 0%, #10131e 55%, #1a1528 100%);">
+          <div class="px-4 py-3.5 border-b border-white/10 flex items-center justify-between gap-2 bg-white/[0.02]">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-8 h-8 rounded-xl bg-purple-500/15 border border-purple-500/35 text-purple-300 flex items-center justify-center shrink-0">
+                <i data-lucide="globe" class="w-4 h-4"></i>
+              </span>
+              <div class="min-w-0">
+                <div class="text-sm font-bold text-slate-100 truncate">ဘာသာစကား ရွေးချယ်ရန်</div>
+                <div class="text-[11px] text-slate-400 truncate">အသံထုတ်မည့် ဘာသာစကား (၆ မျိုး)</div>
+              </div>
+            </div>
+            <button id="gvCloseLangModal" type="button" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 font-bold shrink-0">✕</button>
+          </div>
+          <div id="gvLangOptionGrid" class="p-3.5 grid grid-cols-2 gap-2.5"></div>
+        </div>
+      </div>
+
+      <!-- Styled Custom SRT Length Modal (Background Box) -->
+      <div id="gvSrtLenModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-end sm:items-center justify-center p-3">
+        <div class="w-full max-w-md rounded-2xl border border-sky-500/35 shadow-2xl overflow-hidden" style="background: linear-gradient(155deg, #151c2c 0%, #10131e 55%, #0f1d28 100%);">
+          <div class="px-4 py-3.5 border-b border-white/10 flex items-center justify-between gap-2 bg-white/[0.02]">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-8 h-8 rounded-xl bg-sky-500/15 border border-sky-500/35 text-sky-300 flex items-center justify-center shrink-0">
+                <i data-lucide="subtitles" class="w-4 h-4"></i>
+              </span>
+              <div class="min-w-0">
+                <div class="text-sm font-bold text-slate-100 truncate">SRT စာတန်းအရှည် ရွေးချယ်ရန်</div>
+                <div class="text-[11px] text-slate-400 truncate">တစ်ကြောင်းလျှင် စာလုံးရေ (၅ မျိုး)</div>
+              </div>
+            </div>
+            <button id="gvCloseSrtLenModal" type="button" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 font-bold shrink-0">✕</button>
+          </div>
+          <div id="gvSrtLenOptionGrid" class="p-3.5 space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- Styled Custom Chunk Size Modal (6 options: 900 - 3,500) -->
+      <div id="gvChunkModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-end sm:items-center justify-center p-3">
+        <div class="w-full max-w-md rounded-2xl border border-amber-500/35 shadow-2xl overflow-hidden" style="background: linear-gradient(155deg, #171b2a 0%, #10131e 55%, #1c1610 100%);">
+          <div class="px-4 py-3.5 border-b border-white/10 flex items-center justify-between gap-2 bg-white/[0.02]">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/35 text-amber-400 flex items-center justify-center shrink-0">
+                <i data-lucide="layers" class="w-4 h-4"></i>
+              </span>
+              <div class="min-w-0">
+                <div class="text-sm font-bold text-slate-100 truncate">Chunk အရွယ်အစား ရွေးချယ်ရန်</div>
+                <div class="text-[11px] text-slate-400 truncate">တစ်ပိုင်းလျှင် စာလုံးရေ (၉၀၀ မှ ၃,၅၀၀ အထိ)</div>
+              </div>
+            </div>
+            <button id="gvCloseChunkModal" type="button" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 font-bold shrink-0">✕</button>
+          </div>
+          <div id="gvChunkOptionGrid" class="p-3.5 grid grid-cols-2 gap-2.5"></div>
         </div>
       </div>
     </section>
@@ -396,26 +746,26 @@
     <!-- ========================================================= -->
     <section id="room-2" class="room-view hidden flex-1 p-3 sm:p-4 space-y-4 pb-10">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
+        <div class="min-w-0">
           <h2 class="text-lg font-bold">2. Voice to SRT</h2>
           <p class="text-xs text-slate-400">ပြင်ပအသံ / Video ဖိုင်မှ အချိန်ကိုက် SRT စာတန်းဖိုင် အမြန်ထုတ်ပေးမည်</p>
         </div>
-        <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 text-xs font-semibold">Groq Whisper Parallel</span>
+        <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 text-xs font-semibold shrink-0">Groq Whisper Parallel</span>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div class="lg:col-span-5 bg-surface border border-subtle rounded-2xl p-4 space-y-3">
-          <div class="border-2 border-dashed border-white/15 rounded-2xl p-5 text-center bg-main/60 hover:border-amber-500/50 transition cursor-pointer" id="srtUploadBox">
+        <div class="lg:col-span-5 bg-surface border border-subtle rounded-2xl p-3.5 sm:p-4 space-y-3 min-w-0">
+          <div class="border-2 border-dashed border-white/15 rounded-2xl p-4 sm:p-5 text-center bg-main/60 hover:border-amber-500/50 transition cursor-pointer" id="srtUploadBox">
             <i data-lucide="file-audio" class="w-8 h-8 mx-auto accent-text mb-2"></i>
-            <div class="text-sm font-bold" id="srtFileName">အသံ / Video ဖိုင် ရွေးပါ</div>
-            <div class="text-[11px] text-slate-400 mt-1">MP3, WAV, M4A, MP4, MOV ဖိုင်ရွေးပါ</div>
+            <div class="text-sm font-bold break-all" id="srtFileName">အသံ / Video ဖိုင် ရွေးပါ</div>
+            <div class="text-[11px] text-slate-400 mt-1" id="srtFileMeta">MP3, WAV, M4A, MP4, MOV ဖိုင်ရွေးပါ</div>
             <input id="srtFileInput" type="file" accept="audio/*,video/*" class="hidden" />
           </div>
 
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label class="text-[11px] text-slate-400 block mb-1">ဘာသာစကား</label>
-              <select id="srtLangSelect" class="w-full bg-main border border-subtle rounded-xl px-3 py-2 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div class="min-w-0">
+              <label for="srtLangSelect" class="text-[11px] text-slate-400 block mb-1">မူရင်း ဘာသာစကား</label>
+              <select id="srtLangSelect" class="w-full min-h-[42px] bg-main border border-subtle rounded-xl px-3 py-2 text-sm sm:text-xs text-slate-100 focus:outline-none focus:border-amber-500/60">
                 <option value="my">မြန်မာ (Burmese)</option>
                 <option value="auto">Auto Detect</option>
                 <option value="en">English</option>
@@ -424,9 +774,9 @@
                 <option value="ko">한국어 (Korean)</option>
               </select>
             </div>
-            <div>
-              <label class="text-[11px] text-slate-400 block mb-1">တစ်ကြောင်း စာလုံးရေ</label>
-              <select id="srtMaxChars" class="w-full bg-main border border-subtle rounded-xl px-3 py-2 text-xs">
+            <div class="min-w-0">
+              <label for="srtMaxChars" class="text-[11px] text-slate-400 block mb-1">တစ်ကြောင်း စာလုံးရေ</label>
+              <select id="srtMaxChars" class="w-full min-h-[42px] bg-main border border-subtle rounded-xl px-3 py-2 text-sm sm:text-xs text-slate-100 focus:outline-none focus:border-amber-500/60">
                 <option value="24">၂၄ လုံး (TikTok/Reels)</option>
                 <option value="36">၃၆ လုံး (YouTube)</option>
                 <option value="18">၁၈ လုံး (တိုတို)</option>
@@ -434,15 +784,17 @@
             </div>
           </div>
 
-          <button id="srtExtractBtn" type="button" class="w-full py-2.5 rounded-xl accent-bg text-black font-bold text-sm flex items-center justify-center gap-2 active:scale-95 transition">
+          <div id="srtTargetSlot" class="min-w-0"></div>
+
+          <button id="srtExtractBtn" type="button" class="w-full min-h-[44px] py-2.5 px-4 rounded-xl accent-bg text-black font-bold text-sm flex items-center justify-center gap-2 active:scale-95 transition">
             <i data-lucide="subtitles" class="w-4 h-4"></i>
             <span>SRT စာတန်းထုတ်မယ်</span>
           </button>
 
           <div id="srtProgressWrap" class="hidden space-y-1.5">
-            <div class="flex justify-between text-[11px]">
-              <span id="srtProgressLabel" class="accent-text font-semibold">Groq Whisper နားထောင်နေသည်...</span>
-              <span id="srtProgressPct" class="font-mono">0%</span>
+            <div class="flex items-center justify-between gap-2 text-[11px]">
+              <span id="srtProgressLabel" class="accent-text font-semibold truncate">Groq Whisper နားထောင်နေသည်...</span>
+              <span id="srtProgressPct" class="font-mono shrink-0">0%</span>
             </div>
             <div class="w-full h-2 bg-main rounded-full overflow-hidden">
               <div id="srtProgressBar" class="h-full accent-bg transition-all duration-200" style="width: 0%"></div>
@@ -450,16 +802,16 @@
           </div>
         </div>
 
-        <div class="lg:col-span-7 bg-surface border border-subtle rounded-2xl p-4 flex flex-col space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="text-xs font-bold">ထွက်လာသော SRT စာတန်း (တည်းဖြတ်နိုင်သည်)</div>
-            <div class="flex items-center gap-1.5">
-              <button id="srtCopyBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-elevated border border-subtle text-[11px] hover:border-white/25">Copy SRT</button>
-              <button id="srtDownloadBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-elevated border border-subtle text-[11px] hover:border-white/25">.SRT သိမ်း</button>
-              <button id="srtPushStudioBtn" type="button" class="px-2.5 py-1.5 rounded-lg accent-soft accent-text border accent-border text-[11px] font-semibold">Studio ပို့</button>
+        <div class="lg:col-span-7 bg-surface border border-subtle rounded-2xl p-3.5 sm:p-4 flex flex-col space-y-3 min-w-0">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div class="text-xs font-bold">ထွက်လာသော SRT စာတန်း <span id="srtLineCount" class="text-[11px] font-normal text-slate-400"></span></div>
+            <div class="grid grid-cols-3 sm:flex items-center gap-1.5 w-full sm:w-auto shrink-0">
+              <button id="srtCopyBtn" type="button" class="min-h-[38px] px-2.5 py-1.5 rounded-lg bg-elevated border border-subtle text-xs sm:text-[11px] font-semibold hover:border-white/25 whitespace-nowrap">Copy SRT</button>
+              <button id="srtDownloadBtn" type="button" class="min-h-[38px] px-2.5 py-1.5 rounded-lg bg-elevated border border-subtle text-xs sm:text-[11px] font-semibold hover:border-white/25 whitespace-nowrap">.SRT သိမ်း</button>
+              <button id="srtPushStudioBtn" type="button" class="min-h-[38px] px-2.5 py-1.5 rounded-lg accent-soft accent-text border accent-border text-xs sm:text-[11px] font-semibold whitespace-nowrap">Studio ပို့</button>
             </div>
           </div>
-          <div id="srtLinesContainer" class="space-y-2 max-h-[380px] overflow-y-auto pr-1"></div>
+          <div id="srtLinesContainer" class="space-y-2 max-h-[420px] lg:max-h-[480px] overflow-y-auto pr-1"></div>
         </div>
       </div>
     </section>
@@ -469,72 +821,73 @@
     <!-- ========================================================= -->
     <section id="room-3" class="room-view hidden flex-1 p-3 sm:p-4 space-y-4 pb-10">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="min-w-0">
+        <div>
           <h2 class="text-lg font-bold">3. Transcript & Recap Script</h2>
           <p class="text-xs text-slate-400">ပြင်ပအသံ/Video မှ Transcript ထုတ်၊ ဘာသာပြန်ပြီး ၁ နာရီစာကို ၁၀ / ၁၅ မိနစ်စာ Recap Script ရေးမည်</p>
         </div>
-        <span class="px-2.5 py-1 rounded-lg accent-soft accent-text text-xs font-semibold shrink-0">1Hr → 10 / 15 Min Engine</span>
+        <span class="px-2.5 py-1 rounded-lg accent-soft accent-text text-xs font-semibold">1Hr → 10 / 15 Min Engine</span>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div class="lg:col-span-5 bg-surface border border-subtle rounded-2xl p-3.5 sm:p-4 space-y-3.5 min-w-0">
-          <div class="p-3 rounded-xl bg-main border border-subtle flex items-center justify-between gap-2.5">
+        <div class="lg:col-span-5 bg-surface border border-subtle rounded-2xl p-4 space-y-3.5">
+          <div class="p-3.5 rounded-xl bg-main border border-subtle flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5 min-w-0">
               <div class="w-10 h-10 rounded-xl accent-soft accent-text flex items-center justify-center flex-shrink-0">
                 <i data-lucide="film" class="w-5 h-5"></i>
               </div>
               <div class="min-w-0">
-                <div id="tsSourceFile" class="text-xs font-bold break-all line-clamp-2">အသံ / Video ဖိုင် ရွေးပါ</div>
-                <div id="tsSourceMeta" class="text-[11px] text-slate-400 truncate">MP3, WAV, M4A, MP4, MOV (၁ နာရီအထိ)</div>
+                <div id="tsSourceFile" class="text-xs font-bold truncate">shadow_detective_full_1hr.mp4</div>
+                <div class="text-[11px] text-slate-400">မူရင်းအရှည်: 62:15 (1 နာရီ 2 မိနစ်)</div>
               </div>
             </div>
-            <label class="min-h-[38px] px-3 py-1.5 rounded-lg bg-elevated border border-subtle text-xs font-semibold cursor-pointer hover:border-white/25 flex items-center justify-center flex-shrink-0 whitespace-nowrap">
+            <label class="px-2.5 py-1.5 rounded-lg bg-elevated border border-subtle text-[11px] cursor-pointer hover:border-white/25 flex-shrink-0">
               ဖိုင်ရွေး
               <input id="tsFileInput" type="file" accept="audio/*,video/*" class="hidden" />
             </label>
           </div>
 
-          <div id="tsDurationBtns" class="hidden"></div>
-          <div id="tsStylePills" class="hidden"></div>
-
           <div>
-            <label for="tsCustomPrompt" class="text-xs font-semibold text-slate-300 block mb-1">စိတ်ကြိုက်ညွှန်ကြားချက် (Custom Prompt)</label>
-            <input id="tsCustomPrompt" type="text" value="" placeholder="ဥပမာ - ပရိသတ်ကို ဆွဲဆောင်မယ့် Hook နဲ့ သွက်သွက်လက်လက် မြန်မာစကားပြောစတိုင် ရေးပါ" class="w-full min-h-[42px] bg-main border border-subtle rounded-xl px-3 py-2 text-sm sm:text-xs text-slate-100 focus:outline-none focus:border-amber-500/60" />
+            <div class="text-xs font-semibold text-slate-300 mb-1.5">Recap အရှည် (Compression Target)</div>
+            <div id="tsDurationBtns" class="grid grid-cols-2 gap-2"></div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-            <button id="tsRunTranscriptBtn" type="button" class="min-h-[44px] py-2.5 px-3 rounded-xl bg-elevated border border-subtle text-xs font-bold hover:border-white/25 active:scale-[0.98] transition">
-              1. Transcript ထုတ်
+          <div>
+            <div class="text-xs font-semibold text-slate-300 mb-1.5">Script ရေးမည့် စတိုင် (Style)</div>
+            <div id="tsStylePills" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <div>
+            <label class="text-xs font-semibold text-slate-300 block mb-1">စိတ်ကြိုက်ညွှန်ကြားချက် (Custom Prompt)</label>
+            <input id="tsCustomPrompt" type="text" value="ပရိသတ်ကို အစကတည်းက ဆွဲဆောင်မယ့် Hook နဲ့ သွက်သွက်လက်လက် မြန်မာစကားပြောစတိုင် ရေးပါ" class="w-full bg-main border border-subtle rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-amber-500/60" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button id="tsRunTranscriptBtn" type="button" class="py-2.5 rounded-xl bg-elevated border border-subtle text-xs font-bold hover:border-white/25 transition">
+              1. Transcript & ဘာသာပြန်
             </button>
-            <button id="tsTranslate" type="button" class="min-h-[44px] py-2.5 px-3 rounded-xl bg-elevated border border-subtle text-xs font-bold hover:border-white/25 active:scale-[0.98] transition">
-              2. Transcript ဘာသာပြန်
-            </button>
-            <button id="tsRunScriptBtn" type="button" class="min-h-[44px] py-2.5 px-3 rounded-xl accent-bg text-black text-xs font-bold active:scale-[0.98] transition">
-              3. Recap Script ရေးမယ်
-            </button>
-            <button id="tsSave" type="button" class="min-h-[44px] py-2.5 px-3 rounded-xl bg-elevated border border-subtle text-xs font-bold hover:border-white/25 active:scale-[0.98] transition">
-              .TXT သိမ်း
+            <button id="tsRunScriptBtn" type="button" class="py-2.5 rounded-xl accent-bg text-black text-xs font-bold active:scale-95 transition">
+              2. Recap Script ရေးမယ်
             </button>
           </div>
         </div>
 
-        <div class="lg:col-span-7 bg-surface border border-subtle rounded-2xl p-3.5 sm:p-4 flex flex-col space-y-3 min-w-0">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-            <div class="grid grid-cols-3 sm:flex gap-1 bg-main p-1 rounded-xl border border-subtle w-full sm:w-auto">
-              <button type="button" data-ts-tab="recap" class="ts-out-tab min-h-[36px] px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold accent-bg text-black truncate">Recap Script</button>
-              <button type="button" data-ts-tab="translated" class="ts-out-tab min-h-[36px] px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold text-slate-400 truncate">ဘာသာပြန်</button>
-              <button type="button" data-ts-tab="original" class="ts-out-tab min-h-[36px] px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold text-slate-400 truncate">Transcript</button>
+        <div class="lg:col-span-7 bg-surface border border-subtle rounded-2xl p-4 flex flex-col space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex gap-1 bg-main p-1 rounded-xl border border-subtle">
+              <button type="button" data-ts-tab="recap" class="ts-out-tab px-3 py-1 rounded-lg text-xs font-bold accent-bg text-black">Recap Script</button>
+              <button type="button" data-ts-tab="translated" class="ts-out-tab px-3 py-1 rounded-lg text-xs font-semibold text-slate-400">မြန်မာဘာသာပြန်</button>
+              <button type="button" data-ts-tab="original" class="ts-out-tab px-3 py-1 rounded-lg text-xs font-semibold text-slate-400">Original Transcript</button>
             </div>
-            <div class="grid grid-cols-2 sm:flex gap-1.5 w-full sm:w-auto shrink-0">
-              <button id="tsCopyOutBtn" type="button" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-elevated border border-subtle text-xs sm:text-[11px] font-semibold hover:border-white/25 whitespace-nowrap">Copy</button>
-              <button id="tsSendStudioBtn" type="button" class="min-h-[38px] px-3 py-1.5 rounded-lg accent-soft accent-text border accent-border text-xs sm:text-[11px] font-bold whitespace-nowrap">Studio ထဲပို့</button>
+            <div class="flex gap-1.5">
+              <button id="tsCopyOutBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-elevated border border-subtle text-[11px]">Copy</button>
+              <button id="tsSendStudioBtn" type="button" class="px-2.5 py-1.5 rounded-lg accent-soft accent-text border accent-border text-[11px] font-bold">Studio ထဲပို့</button>
             </div>
           </div>
-          <div id="tsMetaBar" class="text-[11px] text-slate-400 flex flex-wrap items-center justify-between gap-1.5 bg-main/60 px-3 py-2 rounded-lg border border-subtle">
-            <span id="tsMetaStatus" class="truncate">ဖိုင်ရွေးပြီး Transcript သို့မဟုတ် Recap Script ထုတ်ပါ</span>
-            <span id="tsMetaChars" class="font-mono text-slate-300 shrink-0">0 လုံး</span>
+          <div id="tsMetaBar" class="text-[11px] text-slate-400 flex items-center justify-between bg-main/60 px-3 py-1.5 rounded-lg border border-subtle">
+            <span>Target: ၁၀ မိနစ်စာ Recap (~1,650 လုံး)</span>
+            <span class="text-emerald-400 font-semibold">Ready</span>
           </div>
-          <textarea id="tsOutputText" rows="12" placeholder="ထွက်လာသော Transcript / ဘာသာပြန် / Recap Script များ ဒီမှာပေါ်လာပါမည်..." class="w-full flex-1 bg-main border border-subtle rounded-xl p-3 text-sm leading-relaxed text-slate-100 focus:outline-none focus:border-amber-500/60"></textarea>
+          <textarea id="tsOutputText" rows="12" class="w-full flex-1 bg-main border border-subtle rounded-xl p-3 text-xs sm:text-sm leading-relaxed text-slate-100 focus:outline-none focus:border-amber-500/60"></textarea>
         </div>
       </div>
     </section>
@@ -1106,9 +1459,9 @@ if(left)throw fatal||Error('Key အားလုံး အသုံးမပြ�
         target: '10m', // '10m' | '15m' | '5m' | 'custom'
         style: 'Movie Recap',
         activeOutTab: 'recap',
-        recapText: '',
-        translatedText: '',
-        originalText: ''
+        recapText: '[00:00 - 00:45 | HOOK]\nညသန်းခေါင်အချိန် ရဲစခန်းကို ဝင်လာတဲ့ အမည်မသိ ဖုန်းခေါ်ဆိုမှုတစ်ခုကြောင့် စုံထောက်လင်းထက်ရဲ့ ဘဝတစ်ခုလုံး ပြောင်းလဲသွားခဲ့ပါတယ်။ (၁ နာရီစာ ဇာတ်ကားကို ၁၀ မိနစ်စာ အနှစ်ချုပ်)\n\n[00:45 - 03:30 | အပိုင်း ၁ — သဲလွန်စရှာဖွေခြင်း]\nအခင်းဖြစ်တဲ့ နေရာကို ရောက်သွားချိန်မှာ တံခါးအားလုံးက အတွင်းကနေ သော့ခတ်ထားတာကို တွေ့လိုက်ရတယ်။ ဒါပေမယ့် စားပွဲပေါ်မှာ ကျန်ခဲ့တဲ့ နာရီတစ်လုံးက အချိန် ၁၁:၄၅ မှာ ရပ်တန့်နေခဲ့ပါတယ်။\n\n[03:30 - 07:15 | အပိုင်း ၂ — နောက်ကွယ်က လျှို့ဝှက်ချက်]\nCCTV မှတ်တမ်းတွေကို ပြန်စစ်ကြည့်တဲ့အခါ ဘယ်သူမှ ဝင်ထွက်သွားတာ မရှိဘဲ လေဝင်ပေါက်ကနေ လျှို့ဝှက်အမှတ်အသားတစ်ခုကို တွေ့ရှိခဲ့ပါတယ်။\n\n[07:15 - 10:00 | အပိုင်း ၃ — အဆုံးသတ် Twist]\nနောက်ဆုံးမှာ တရားခံအစစ်က သူ့ရဲ့ လက်ထောက်ဟောင်း ဖြစ်နေမှန်း သိလိုက်ရချိန်မှာ ပရိသတ်အားလုံး ပါးစပ်အဟောင်းသား ဖြစ်သွားစေမယ့် အဆုံးသတ်နဲ့ ပြီးဆုံးသွားပါတယ်။',
+        translatedText: '00:00:01 - (စုံထောက်) ဒီဖုန်းက ဘယ်က ဆက်တာလဲ ချက်ချင်း ခြေရာခံပါ။\n00:00:08 - (အသံ) မင်းရှာနေတဲ့ အဖြေက အမှတ် ၄၂ ဂိုဒေါင်ထဲမှာ ရှိတယ်။\n00:00:15 - (လက်ထောက်) ဆရာ ကျွန်တော်တို့ အခုပဲ သွားကြမလား?\n00:00:22 - (စုံထောက်) အချိန်မရှိတော့ဘူး၊ ကားအဆင်သင့်ပြင်ထား။',
+        originalText: '00:00:01 - [Detective] Trace this call immediately! Where is it coming from?\n00:00:08 - [Voice] The answer you are looking for is inside Warehouse 42.\n00:00:15 - [Partner] Chief, should we head out right now?\n00:00:22 - [Detective] No time to lose. Get the car ready.'
       },
 
       // Room 5: Owner Device Control
@@ -1168,9 +1521,7 @@ if(left)throw fatal||Error('Key အားလုံး အသုံးမပြ�
 
     // Zero-Key Offline Voice Sample Synthesizer (Web Audio API)
     let audioCtx = null;
-    let gvOut=null,gvAudio=new Audio();
-function playVoiceSampleOffline(v){const src=window.BUNDLED_VOICE_PREVIEWS?.[v.name];if(!src)return showToast('ဒီအသံ နမူနာ မပါပါ');gvAudio.pause();gvAudio=new Audio(src);gvAudio.play()}
-function playVoiceSampleTone(voiceObj, speed = 1.0) {
+    function playVoiceSampleTone(voiceObj, speed = 1.0) {
       try {
         const AudioContext = window.AudioContext || window.webkitAudioContext;
         if (!audioCtx) audioCtx = new AudioContext();
@@ -2386,31 +2737,93 @@ function playVoiceSampleTone(voiceObj, speed = 1.0) {
     // ROOM 1, 2, 3, 5, 6, 7, 8 RENDERERS
     // =========================================================================
     function renderRoom1() {
-      const emotions = ['ပုံမှန်', 'စိတ်လှုပ်ရှား', 'သည်းထိတ်ရင်ဖို', 'သတင်းကြေညာ', 'နူးညံ့', 'ဟာသ'];
-      document.getElementById('gvEmotionPills').innerHTML = emotions.map(em => `
-        <button type="button" data-em="${em}" class="gv-em-btn px-3 py-1.5 rounded-lg text-xs font-semibold border ${state.gv.emotion === em ? 'accent-border accent-soft text-white' : 'bg-main border-subtle text-slate-400'}">${em}</button>
-      `).join('');
-      document.querySelectorAll('.gv-em-btn').forEach(b => b.addEventListener('click', () => { state.gv.emotion = b.dataset.em; renderRoom1(); }));
+      const fType = state.gv.voiceFilter || 'all';
+      const maleCnt = GEMINI_VOICES_30.filter(v => v.gender.includes('အမျိုးသား')).length;
+      const femCnt = GEMINI_VOICES_30.filter(v => v.gender.includes('အမျိုးသမီး')).length;
+      const filterDefs = [
+        { id: 'all', label: `အားလုံး (${GEMINI_VOICES_30.length})` },
+        { id: 'male', label: `အမျိုးသား (${maleCnt})` },
+        { id: 'female', label: `အမျိုးသမီး (${femCnt})` },
+        { id: 'news', label: 'သတင်း' },
+        { id: 'drama', label: 'ဇာတ်လမ်း' },
+        { id: 'recap', label: 'Recap' }
+      ];
+      const fBox = document.getElementById('gvVoiceFilters');
+      if (fBox) {
+        fBox.innerHTML = filterDefs.map(f => `
+          <button type="button" data-gvf="${f.id}" class="gv-vf-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${fType === f.id ? 'accent-border accent-bg text-black' : 'bg-main border-subtle text-slate-300'}">${f.label}</button>
+        `).join('');
+        fBox.querySelectorAll('.gv-vf-btn').forEach(b => b.addEventListener('click', () => {
+          state.gv.voiceFilter = b.dataset.gvf;
+          renderRoom1();
+        }));
+      }
 
-      const q = (document.getElementById('gvVoiceSearch').value || '').toLowerCase();
-      const filtered = GEMINI_VOICES_30.filter(v => v.name.toLowerCase().includes(q) || v.style.toLowerCase().includes(q) || v.gender.includes(q));
-      document.getElementById('gvVoiceList').innerHTML = filtered.map(v => {
+      const q = (document.getElementById('gvVoiceSearch')?.value || '').toLowerCase().trim();
+      const filtered = GEMINI_VOICES_30.filter(v => {
+        if (fType === 'male' && !v.gender.includes('အမျိုးသား')) return false;
+        if (fType === 'female' && !v.gender.includes('အမျိုးသမီး')) return false;
+        if (fType === 'news' && !/သတင်း|news|explainer|documentary/i.test(v.style)) return false;
+        if (fType === 'drama' && !/drama|ဇာတ်လမ်း|romance|emotional|thriller|သည်းထိတ်/i.test(v.style)) return false;
+        if (fType === 'recap' && !/recap|hook|action|comedy/i.test(v.style)) return false;
+        if (!q) return true;
+        return v.name.toLowerCase().includes(q) || v.style.toLowerCase().includes(q) || v.gender.includes(q);
+      });
+
+      const selVoice = GEMINI_VOICES_30.find(x => x.id === state.gv.voiceId) || GEMINI_VOICES_30[0];
+      const badge = document.getElementById('gvSelectedVoiceBadge');
+      if (badge && selVoice) badge.textContent = `${selVoice.name} • ${selVoice.gender}`;
+
+      const colors = ['bg-indigo-600','bg-emerald-600','bg-sky-600','bg-violet-600','bg-amber-600','bg-rose-600','bg-teal-600'];
+      const vExpanded = Boolean(state.gv.showAllVoices) || Boolean(q);
+      const vListEl = document.getElementById('gvVoiceList');
+      if (vListEl) {
+        vListEl.className = vExpanded ? 'space-y-1.5 max-h-[340px] lg:max-h-[400px] overflow-y-auto pr-1' : 'space-y-1.5';
+      }
+      let visibleVoices = filtered;
+      if (!vExpanded && filtered.length > 1) {
+        const pickedInFiltered = filtered.find(v => v.id === state.gv.voiceId);
+        visibleVoices = [pickedInFiltered || filtered[0]];
+      }
+      vListEl.innerHTML = visibleVoices.length ? visibleVoices.map((v) => {
+        const origIdx = GEMINI_VOICES_30.findIndex(x => x.id === v.id);
         const sel = v.id === state.gv.voiceId;
+        const init = v.name.slice(0, 2).toUpperCase();
+        const avColor = colors[(origIdx >= 0 ? origIdx : 0) % colors.length];
         return `
-          <div data-gvid="${v.id}" class="gv-v-row flex items-center justify-between p-2.5 rounded-xl border ${sel ? 'accent-border accent-soft' : 'bg-main border-subtle'} cursor-pointer">
+          <div data-gvid="${v.id}" class="gv-v-row flex items-center justify-between gap-2 p-2.5 rounded-xl border ${sel ? 'accent-border accent-soft' : 'bg-main border-subtle'} cursor-pointer transition">
             <div class="flex items-center gap-2.5 min-w-0">
-              <button type="button" data-gvplay="${v.id}" class="gv-v-play w-8 h-8 rounded-lg ${sel ? 'accent-bg text-black' : 'bg-elevated text-slate-200'} flex items-center justify-center flex-shrink-0">
-                <i data-lucide="play" class="w-3.5 h-3.5 fill-current ml-0.5"></i>
-              </button>
+              <div class="w-9 h-9 rounded-xl ${sel ? 'accent-bg text-black' : avColor + ' text-white'} flex items-center justify-center text-xs font-extrabold shrink-0">${init}</div>
               <div class="min-w-0">
-                <div class="text-xs font-bold truncate">${v.name}</div>
-                <div class="text-[10px] text-slate-400 truncate">${v.gender} • ${v.style}</div>
+                <div class="text-xs font-bold truncate">${v.name} <span class="text-[10px] font-normal text-slate-400">• ${v.gender}</span></div>
+                <div class="text-[11px] text-slate-400 truncate">${v.style}</div>
               </div>
             </div>
-            ${sel ? '<span class="text-[10px] font-bold accent-text">ရွေးထား</span>' : ''}
+            <button type="button" data-gvplay="${v.id}" class="gv-v-play px-2.5 py-1.5 min-h-[34px] rounded-lg ${sel ? 'accent-bg text-black' : 'bg-elevated border border-subtle text-slate-200'} text-[11px] font-bold flex items-center gap-1 shrink-0">
+              <i data-lucide="play" class="w-3 h-3 fill-current"></i>
+              <span>စမ်းရန်</span>
+            </button>
           </div>
         `;
-      }).join('');
+      }).join('') : '<div class="p-4 text-center text-xs text-slate-400">ရှာဖွေသော အသံ မတွေ့ပါ</div>';
+
+      const vMoreWrap = document.getElementById('gvVoiceMoreWrap');
+      if (vMoreWrap) {
+        if (!q && filtered.length > 1) {
+          const rem = filtered.length - 1;
+          vMoreWrap.innerHTML = `<button type="button" id="gvToggleVoicesMore" class="w-full min-h-[38px] py-2 px-3 rounded-xl bg-main hover:bg-elevated border border-amber-500/30 text-xs font-bold accent-text flex items-center justify-center gap-1.5 active:scale-[0.99] transition">
+            <span>${state.gv.showAllVoices ? 'ပြန်သိမ်းမည်' : `More • ကျန်အသံ ${rem} ခုကြည့်ရန်`}</span>
+            <i data-lucide="${state.gv.showAllVoices ? 'chevron-up' : 'chevron-down'}" class="w-3.5 h-3.5"></i>
+          </button>`;
+          document.getElementById('gvToggleVoicesMore')?.addEventListener('click', () => {
+            state.gv.showAllVoices = !state.gv.showAllVoices;
+            renderRoom1();
+          });
+        } else {
+          vMoreWrap.innerHTML = '';
+        }
+      }
+
       document.querySelectorAll('.gv-v-row').forEach(r => r.addEventListener('click', (e) => {
         if (e.target.closest('.gv-v-play')) return;
         state.gv.voiceId = r.dataset.gvid;
@@ -2421,24 +2834,47 @@ function playVoiceSampleTone(voiceObj, speed = 1.0) {
         const v = GEMINI_VOICES_30.find(x => x.id === b.dataset.gvplay);
         if (v) { state.gv.voiceId = v.id; renderRoom1(); playVoiceSampleOffline(v, state.gv.speed); }
       }));
+
+      const kp = document.getElementById('gvKeyPoolStatus');
+      if (kp) {
+        const gCnt = (state.geminiKeys || []).length;
+        const qCnt = (state.groqKeys || []).length;
+        kp.textContent = `Gemini Key ${gCnt} ခု • Groq Key ${qCnt} ခု`;
+        kp.className = `text-[11px] truncate ${gCnt ? 'text-emerald-400' : 'text-amber-400'}`;
+      }
+      if (typeof window._renderGvProControls === 'function') window._renderGvProControls();
       updateGvCharCount();
       lucide.createIcons();
     }
 
     function updateGvCharCount() {
-      const txt = document.getElementById('gvScriptInput').value || '';
-      const sec = Math.max(3, Math.round(txt.length / 11));
-      document.getElementById('gvCharCount').textContent = `${txt.length} လုံး • ~0:${String(sec).padStart(2, '0')}`;
+      const txt = document.getElementById('gvScriptInput')?.value || '';
+      const chunkSz = Number(document.getElementById('gvChunkSize')?.value) || 2500;
+      const chunks = txt.trim() ? Math.max(1, Math.ceil(txt.trim().length / chunkSz)) : 0;
+      const cEl = document.getElementById('gvCharCount');
+      if (cEl) cEl.textContent = `${txt.length.toLocaleString()} / 50,000`;
+      const sEl = document.getElementById('gvStatsSummary');
+      if (sEl) sEl.textContent = `အပိုင်း ${chunks} ပိုင်း (Chunk: ${chunkSz.toLocaleString()})`;
+      const pLbl = document.getElementById('gvChunkPickerLabel');
+      if (pLbl) pLbl.textContent = `Chunk: ${chunkSz.toLocaleString()}`;
     }
 
     function renderRoom2() {
-      document.getElementById('srtLinesContainer').innerHTML = state.srtLines.map((l, i) => `
-        <div class="bg-main border border-subtle rounded-xl p-2.5 space-y-1">
-          <div class="flex items-center justify-between text-[10px] font-mono text-slate-400">
+      const box = document.getElementById('srtLinesContainer');
+      const cnt = document.getElementById('srtLineCount');
+      if (cnt) cnt.textContent = state.srtLines.length ? `(${state.srtLines.length} ကြောင်း • တည်းဖြတ်နိုင်သည်)` : '(တည်းဖြတ်နိုင်သည်)';
+      if (!state.srtLines.length) {
+        box.innerHTML = '<div class="bg-main/60 border border-dashed border-subtle rounded-xl p-6 text-center text-xs text-slate-400">အသံ / Video ဖိုင်ရွေးပြီး SRT စာတန်းထုတ်ပါ — ထွက်လာသော စာတန်းများ ဒီမှာပေါ်လာပါမည်</div>';
+        return;
+      }
+      const esc = v => String(v ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      box.innerHTML = state.srtLines.map((l, i) => `
+        <div class="bg-main border border-subtle rounded-xl p-2.5 space-y-1.5">
+          <div class="flex items-center justify-between gap-2 text-[10px] font-mono text-slate-400">
             <span class="accent-text font-bold">#${i + 1}</span>
-            <span>${l.start} --> ${l.end}</span>
+            <span class="truncate">${esc(l.start)} --> ${esc(l.end)}</span>
           </div>
-          <input type="text" data-srt-id="${l.id}" value="${l.text}" class="srt-edit-in w-full bg-surface border border-subtle rounded-lg px-2.5 py-1.5 text-xs text-slate-100" />
+          <input type="text" data-srt-id="${l.id}" value="${esc(l.text)}" class="srt-edit-in w-full min-h-[38px] bg-surface border border-subtle rounded-lg px-2.5 py-2 text-sm sm:text-xs text-slate-100 focus:outline-none focus:border-amber-500/60" />
         </div>
       `).join('');
       document.querySelectorAll('.srt-edit-in').forEach(inp => inp.addEventListener('input', () => {
@@ -2448,19 +2884,42 @@ function playVoiceSampleTone(voiceObj, speed = 1.0) {
     }
 
     function renderRoom3() {
-      const tab = state.ts.activeOutTab || 'recap';
+      const targets = [
+        { id: '10m', label: '၁၀ မိနစ်စာ Recap', sub: '1 နာရီ → 10 မိနစ်' },
+        { id: '15m', label: '၁၅ မိနစ်စာ Recap', sub: '1 နာရီ → 15 မိနစ်' },
+        { id: '5m', label: '၅ မိနစ်စာ အမြန်', sub: 'Short Summary' },
+        { id: 'custom', label: 'စိတ်ကြိုက်အရှည်', sub: 'Custom Length' }
+      ];
+      document.getElementById('tsDurationBtns').innerHTML = targets.map(t => `
+        <button type="button" data-tst="${t.id}" class="ts-dur-btn p-2.5 rounded-xl text-left border ${state.ts.target === t.id ? 'accent-border accent-soft' : 'bg-main border-subtle'}">
+          <div class="text-xs font-bold">${t.label}</div>
+          <div class="text-[10px] text-slate-400">${t.sub}</div>
+        </button>
+      `).join('');
+      document.querySelectorAll('.ts-dur-btn').forEach(b => b.addEventListener('click', () => {
+        state.ts.target = b.dataset.tst;
+        renderRoom3();
+      }));
+
+      const styles = ['Movie Recap', 'Storytelling', 'News / Documentary', 'Suspense', 'Comedy', 'Viral TikTok'];
+      document.getElementById('tsStylePills').innerHTML = styles.map(s => `
+        <button type="button" data-tss="${s}" class="ts-sty-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border ${state.ts.style === s ? 'accent-border accent-soft text-white' : 'bg-main border-subtle text-slate-400'}">${s}</button>
+      `).join('');
+      document.querySelectorAll('.ts-sty-btn').forEach(b => b.addEventListener('click', () => {
+        state.ts.style = b.dataset.tss;
+        renderRoom3();
+      }));
+
+      // Output textarea
+      const tab = state.ts.activeOutTab;
       const out = document.getElementById('tsOutputText');
-      if (out) {
-        out.value = tab === 'recap' ? (state.ts.recapText || '') : tab === 'translated' ? (state.ts.translatedText || '') : (state.ts.originalText || '');
-      }
-      const charsEl = document.getElementById('tsMetaChars');
-      if (charsEl && out) charsEl.textContent = `${out.value.length} လုံး`;
+      out.value = tab === 'recap' ? state.ts.recapText : tab === 'translated' ? state.ts.translatedText : state.ts.originalText;
+      const targetLabel = state.ts.target === '10m' ? '၁၀ မိနစ်စာ Recap (~1,650 လုံး)' : state.ts.target === '15m' ? '၁၅ မိနစ်စာ Recap (~2,450 လုံး)' : 'Recap Script';
+      document.getElementById('tsMetaBar').firstElementChild.textContent = `Target: ${targetLabel} • Style: ${state.ts.style}`;
 
       document.querySelectorAll('.ts-out-tab').forEach(b => {
         const active = b.dataset.tsTab === tab;
-        b.className = active
-          ? 'ts-out-tab min-h-[36px] px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold accent-bg text-black truncate'
-          : 'ts-out-tab min-h-[36px] px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold text-slate-400 truncate';
+        b.className = active ? 'ts-out-tab px-3 py-1 rounded-lg text-xs font-bold accent-bg text-black' : 'ts-out-tab px-3 py-1 rounded-lg text-xs font-semibold text-slate-400';
       });
     }
 
@@ -2690,7 +3149,10 @@ function playVoiceSampleTone(voiceObj, speed = 1.0) {
       document.getElementById('gvVoiceSearch').addEventListener('input', renderRoom1);
       document.getElementById('gvSpeedRange').addEventListener('input', e => {
         state.gv.speed = Number(e.target.value);
-        document.getElementById('gvSpeedVal').textContent = `${state.gv.speed.toFixed(2)}x`;
+        const tag = state.gv.speed < 0.95 ? 'နှေး' : (state.gv.speed > 1.1 ? 'သွက်' : 'ပုံမှန်');
+        document.getElementById('gvSpeedVal').textContent = `${state.gv.speed.toFixed(2)}x (${tag})`;
+        if (window._gvOutputAudio) window._gvOutputAudio.playbackRate = state.gv.speed;
+        if (typeof window._renderGvSpeedPresets === 'function') window._renderGvSpeedPresets();
       });
       document.getElementById('gvPitchRange').addEventListener('input', e => {
         state.gv.pitch = Number(e.target.value);
@@ -2735,31 +3197,677 @@ const LEGACY_EMOTIONS = [
       { id: 'sarcastic', label: 'ရွဲ့စောင်း/ထေ့ငေါ့', emoji: '😏', prompt: 'sarcastic, wry, teasing amused tone with sharp dry wit' }
     ];
 const VOICE_INTENSITIES = ['အပျော့', 'ပုံမှန်', 'အပြင်း', 'အမြင့်ဆုံး'];
-const gvOpt=a=>a.map((e,i)=>`<option value="${i}">${typeof e==='string'?e:(e.emoji||'')+' '+(e.label||e.name||e.title||e.id)}</option>`).join('');
-const gvSel=(id,label,a)=>`<label class="block text-xs font-bold py-1">${label}<select id="${id}" class="w-full bg-main border border-subtle rounded-xl p-2 mt-1">${gvOpt(a)}</select></label>`;
-const gvPills=document.getElementById('gvEmotionPills');gvPills.style.display='none';
-gvPills.insertAdjacentHTML('afterend',gvSel('gvStyle','စတိုင် (၁၅)',LEGACY_CONTENT_MODES)+gvSel('gvEmo','ခံစားချက် (၁၉)',LEGACY_EMOTIONS)+gvSel('gvPower','ခံစားချက်အား',VOICE_INTENSITIES)+'<button type="button" id="gvPolish" class="w-full py-2 my-1 rounded-xl border border-subtle text-xs font-bold">✨ Gemini ဖြင့် Script စီမည်</button>');
-const gvVal=(id,a)=>a[document.getElementById(id).value];
-async function gvCall(models,body,key){let last;for(const m of models){const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(body)});if(r.ok)return(await r.json()).candidates?.[0]?.content?.parts||[];last=r.status;if(r.status!==404&&r.status!==400)break}throw Object.assign(Error('Gemini error '+last),{status:last})}
-const gvChunks=t=>(t.match(/[^။.!?\n]+[။.!?\n]*/g)||[t]).reduce((m,p)=>{if(m.length&&(m.at(-1)+p).length<900)m[m.length-1]+=p;else m.push(p);return m},[]).filter(x=>x.trim());
+let gvOut=null,gvAudio=new Audio(),gvAudioUrl=null,gvPreviewAudio=null,gvAbort=null,gvPrePolishText=null;
+window._gvOutputAudio=gvAudio;
+window.playVoiceSampleOffline=function(v,speed){
+  if(!v)return;
+  const src=window.BUNDLED_VOICE_PREVIEWS?.[v.name];
+  if(!src)return showToast('ဒီအသံ နမူနာ မပါပါ');
+  try{if(gvPreviewAudio){gvPreviewAudio.pause();gvPreviewAudio.currentTime=0}}catch{}
+  try{if(gvAudio)gvAudio.pause()}catch{}
+  gvPreviewAudio=new Audio(src);
+  const rate=Number(speed);
+  if(Number.isFinite(rate)&&rate>=0.5&&rate<=2)gvPreviewAudio.playbackRate=rate;
+  const p=gvPreviewAudio.play();
+  if(p&&typeof p.catch==='function')p.catch(()=>showToast('အသံဖွင့်မရပါ — ထပ်နှိပ်ကြည့်ပါ'));
+};
+const GV_INTENSITIES=['အပျော့ဆုံး','နူးညံ့','ပုံမှန်','အားကောင်း','အသံမြှင့်','အအားဖြင့်ဆုံး'];
+const GV_VOCAL_TAGS=[
+  {label:'ခေတ္တရပ်',tag:'<short pause>'},{label:'ရပ်နား',tag:'<long pause>'},{label:'ပြုံးရယ်',tag:'[laughing]'},
+  {label:'သက်ပြင်းချ',tag:'[sigh]'},{label:'အံ့ဩ',tag:'[gasp]'},{label:'အသက်ရှူ',tag:'[breath]'},
+  {label:'ကြောက်ရွံ့',tag:'[scared]'},{label:'တိုးတိုးလေး',tag:'[whisper]'},{label:'ငိုရှိုက်',tag:'[crying]'},
+  {label:'ဒေါသသံ',tag:'[angry]'},{label:'အော်ရယ်',tag:'[loud laugh]'},{label:'ဟားဟား',tag:'[chuckle]'},
+  {label:'အော်ဟစ်',tag:'[shouting]'},{label:'ဝမ်းသာအားရ',tag:'[excited]'},{label:'အေးဆေး',tag:'[calm]'},
+  {label:'ကျိတ်ရယ်',tag:'[giggle]'},{label:'ချောင်းဟန့်',tag:'[cough]'}
+];
+const GV_PROMPT_TEMPLATES=[
+  {title:'🎬 Movie Recap (ဇာတ်လမ်းအတိုချုံး)',prompt:'Movie Recap စတိုင်ဖြင့် သွက်လက်ဆွဲဆောင်မှုရှိပြီး နားထောင်သူ စိတ်ဝင်စားအောင် စာကြောင်းတိုတိုများဖြင့် ပြန်စီပေးပါ။'},
+  {title:'👻 သရဲ / လျှို့ဝှက် (သည်းထိတ်ရင်ဖို)',prompt:'သည်းထိတ်ရင်ဖို ဇာတ်လမ်းပြောစတိုင်ဖြင့် ခြောက်ခြားဖွယ် လေသံရအောင် စာကြောင်းများကို ပြန်စီပေးပါ။'},
+  {title:'🎭 ဒရာမာ / ဝမ်းနည်း (ခံစားချက်အပြည့်)',prompt:'ခံစားချက်နက်ရှိုင်းပြီး ဝမ်းနည်းကြေကွဲဖွယ် ဒရာမာစတိုင်ဖြင့် နူးညံ့စွာ ပြန်စီပေးပါ။'},
+  {title:'🥳 ဝမ်းသာအားရ / အောင်ပွဲခံ',prompt:'ဝမ်းသာအားရ စိတ်အားတက်ကြွစရာ လေသံဖြင့် သွက်လက်စွာ ပြန်စီပေးပါ။'},
+  {title:'😡 ဒေါသတကြီး / ပြင်းထန်',prompt:'ဒေါသထွက် ပြင်းထန်သော လေသံပေါ်လွင်အောင် ပြတ်သားတိုတောင်းသော စာကြောင်းများဖြင့် ပြန်စီပေးပါ။'},
+  {title:'⚔️ အက်ရှင် / တိုက်ပွဲ (အားကောင်းပြင်းထန်)',prompt:'အက်ရှင်တိုက်ပွဲ ဇာတ်ဝင်ခန်းလို အရှိန်အဟုန်ပြင်းပြင်းဖြင့် ပြန်စီပေးပါ။'},
+  {title:'🔥 စိတ်ခွန်အား (Motivation Speaker)',prompt:'စိတ်ဓာတ်ခွန်အားပေး ဟောပြောသူစတိုင်ဖြင့် လေးနက်အားမာန်ပါအောင် ပြန်စီပေးပါ။'},
+  {title:'💕 အချစ်ဇာတ်လမ်း (နူးညံ့ • နွေးထွေး)',prompt:'နူးညံ့နွေးထွေးသော အချစ်ဇာတ်လမ်းပြောစတိုင်ဖြင့် ပြန်စီပေးပါ။'},
+  {title:'📰 သတင်း / မှတ်တမ်း (လေးနက် • ပြတ်သား)',prompt:'သတင်းကြေညာသူစတိုင်ဖြင့် တည်ငြိမ်ပြတ်သားပြီး အချက်အလက် တိကျအောင် ပြန်စီပေးပါ။'},
+  {title:'🎙️ Podcast / စကားပြော (ရင်းနှီးသဘာဝ)',prompt:'သူငယ်ချင်းတစ်ယောက်နဲ့ စကားပြောနေသလို ရင်းနှီးသဘာဝကျတဲ့ Podcast စတိုင် ပြန်စီပေးပါ။'},
+  {title:'😄 ရွှင်လန်း / ရယ်စရာ သုံးသပ်ချက်',prompt:'ပေါ့ပေါ့ပါးပါး ဟာသနှောပြီး ရယ်စရာကောင်းအောင် ပြန်စီပေးပါ။'}
+];
+const GV_PRESET_KEY='kh_gv_presets_v1',GV_PREF_KEY='kh_gv_prefs_v1';
+const gvLoadPrefs=()=>{try{return JSON.parse(localStorage.getItem(GV_PREF_KEY)||'{}')}catch{return{}}};
+const gvSavePrefs=p=>{try{localStorage.setItem(GV_PREF_KEY,JSON.stringify({...gvLoadPrefs(),...p}))}catch{}};
+const gvLoadPresets=()=>{try{return JSON.parse(localStorage.getItem(GV_PRESET_KEY)||'[]')}catch{return[]}};
+const gvSavePresets=list=>{try{localStorage.setItem(GV_PRESET_KEY,JSON.stringify(list))}catch{}};
+
+if(!state.gv.styleId)state.gv.styleId=LEGACY_CONTENT_MODES[0]?.id||'news';
+if(!state.gv.emotionId)state.gv.emotionId=LEGACY_EMOTIONS[0]?.id||'neutral';
+if(typeof state.gv.intensityIdx!=='number')state.gv.intensityIdx=2;
+if(!state.gv.mode)state.gv.mode='wav_srt';
+if(typeof state.gv.srtOffset!=='number')state.gv.srtOffset=0;
+state.gv.speed=1.0;
+
+{const pr=gvLoadPrefs();if(pr.chunkSize){const el=document.getElementById('gvChunkSize');if(el)el.value=String(pr.chunkSize)}if(pr.srtLen){const el=document.getElementById('gvSrtLen');if(el)el.value=String(pr.srtLen)}}
+
+function gvRenderPresets(){
+  const box=document.getElementById('gvPresetList');if(!box)return;
+  const list=gvLoadPresets();
+  if(!list.length){box.innerHTML='<span class="text-[11px] text-slate-500">သိမ်းထားသော Preset မရှိသေးပါ</span>';return}
+  box.innerHTML=list.map((p,idx)=>`
+    <div class="inline-flex items-center gap-1 bg-main border border-subtle rounded-lg pl-2.5 pr-1 py-1 text-[11px]">
+      <button type="button" data-gvp-apply="${idx}" class="font-semibold text-amber-300 hover:underline">⭐ ${String(p.name).replace(/</g,'&lt;')}</button>
+      <button type="button" data-gvp-del="${idx}" class="w-5 h-5 rounded text-slate-400 hover:text-rose-400">×</button>
+    </div>
+  `).join('');
+  box.querySelectorAll('[data-gvp-apply]').forEach(b=>b.addEventListener('click',()=>{
+    const p=gvLoadPresets()[Number(b.dataset.gvpApply)];if(!p)return;
+    if(p.voiceId)state.gv.voiceId=p.voiceId;
+    if(p.styleId)state.gv.styleId=p.styleId;
+    if(p.emotionId)state.gv.emotionId=p.emotionId;
+    if(typeof p.intensityIdx==='number')state.gv.intensityIdx=p.intensityIdx;
+    if(typeof p.speed==='number'){state.gv.speed=p.speed;const sr=document.getElementById('gvSpeedRange');if(sr)sr.value=String(p.speed);const tag=p.speed<0.95?'နှေး':(p.speed>1.1?'သွက်':'ပုံမှန်');document.getElementById('gvSpeedVal').textContent=`${p.speed.toFixed(2)}x (${tag})`}
+    renderRoom1();showToast(`Preset "${p.name}" အသုံးပြုပြီးပါပြီ`);
+  }));
+  box.querySelectorAll('[data-gvp-del]').forEach(b=>b.addEventListener('click',()=>{
+    const arr=gvLoadPresets();arr.splice(Number(b.dataset.gvpDel),1);gvSavePresets(arr);gvRenderPresets();showToast('Preset ဖျက်ပြီးပါပြီ');
+  }));
+}
+
+function gvRenderSpeedPresets(){
+  const box=document.getElementById('gvSpeedPresets');if(!box)return;
+  const vals=[0.75,0.9,1.0,1.25,1.5];
+  box.innerHTML=vals.map(v=>`<button type="button" data-gvsp="${v}" class="py-1 rounded-lg text-[11px] font-bold border ${Math.abs(state.gv.speed-v)<0.03?'accent-border accent-bg text-black':'bg-main border-subtle text-slate-300'}">${v}x</button>`).join('');
+  box.querySelectorAll('[data-gvsp]').forEach(b=>b.addEventListener('click',()=>{
+    state.gv.speed=Number(b.dataset.gvsp);
+    const sr=document.getElementById('gvSpeedRange');if(sr)sr.value=String(state.gv.speed);
+    const tag=state.gv.speed<0.95?'နှေး':(state.gv.speed>1.1?'သွက်':'ပုံမှန်');
+    document.getElementById('gvSpeedVal').textContent=`${state.gv.speed.toFixed(2)}x (${tag})`;
+    if(window._gvOutputAudio)window._gvOutputAudio.playbackRate=state.gv.speed;
+    gvRenderSpeedPresets();
+  }));
+}
+window._renderGvSpeedPresets=gvRenderSpeedPresets;
+
+function gvRenderProControls(){
+  const sg=document.getElementById('gvStyleGrid');
+  if(sg){
+    const sExp=Boolean(state.gv.showAllStyles);
+    const visibleStyles=sExp?LEGACY_CONTENT_MODES:LEGACY_CONTENT_MODES.slice(0,2);
+    sg.innerHTML=visibleStyles.map(m=>{
+      const act=m.id===state.gv.styleId;
+      return `<button type="button" data-gvst="${m.id}" class="text-left p-2.5 rounded-xl border ${act?'accent-border accent-soft':'bg-main border-subtle hover:border-white/20'} transition min-w-0">
+        <div class="flex items-center gap-1.5 text-xs font-bold truncate ${act?'text-white':'text-slate-200'}"><i data-lucide="${m.icon||'sparkles'}" class="w-3.5 h-3.5 accent-text shrink-0"></i><span class="truncate">${m.label}</span></div>
+        <div class="text-[10px] text-slate-400 truncate mt-0.5">${m.desc||''}</div>
+      </button>`;
+    }).join('');
+    sg.querySelectorAll('[data-gvst]').forEach(b=>b.addEventListener('click',()=>{
+      state.gv.styleId=b.dataset.gvst;
+      const found=LEGACY_CONTENT_MODES.find(x=>x.id===state.gv.styleId);
+      if(found&&found.defaultEmotion)state.gv.emotionId=found.defaultEmotion;
+      gvRenderProControls();lucide.createIcons();
+    }));
+    const smw=document.getElementById('gvStyleMoreWrap');
+    if(smw&&LEGACY_CONTENT_MODES.length>2){
+      const rem=LEGACY_CONTENT_MODES.length-2;
+      const hiddenActive=!sExp&&!visibleStyles.some(x=>x.id===state.gv.styleId)?LEGACY_CONTENT_MODES.find(x=>x.id===state.gv.styleId):null;
+      const activeTag=hiddenActive?` • ရွေးထား: ${hiddenActive.label}`:'';
+      smw.innerHTML=`<button type="button" id="gvToggleStylesMore" class="w-full min-h-[38px] py-2 px-3 rounded-xl bg-main hover:bg-elevated border border-amber-500/30 text-xs font-bold accent-text flex items-center justify-center gap-1.5 active:scale-[0.99] transition">
+        <span class="truncate">${sExp?'ပြန်သိမ်းမည်':`More • ကျန် ${rem} မျိုးကြည့်ရန်${activeTag}`}</span>
+        <i data-lucide="${sExp?'chevron-up':'chevron-down'}" class="w-3.5 h-3.5 shrink-0"></i>
+      </button>`;
+      document.getElementById('gvToggleStylesMore')?.addEventListener('click',()=>{
+        state.gv.showAllStyles=!state.gv.showAllStyles;
+        gvRenderProControls();lucide.createIcons();
+      });
+    }
+  }
+  const ep=document.getElementById('gvEmotionPills');
+  if(ep){
+    ep.style.display='';
+    const eExp=Boolean(state.gv.showAllEmotions);
+    const visibleEmos=eExp?LEGACY_EMOTIONS:LEGACY_EMOTIONS.slice(0,3);
+    ep.innerHTML=visibleEmos.map(em=>{
+      const act=em.id===state.gv.emotionId;
+      return `<button type="button" data-gvem="${em.id}" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border ${act?'accent-border accent-bg text-black':'bg-main border-subtle text-slate-300'} transition">${em.emoji||''} ${em.label}</button>`;
+    }).join('');
+    ep.querySelectorAll('[data-gvem]').forEach(b=>b.addEventListener('click',()=>{
+      state.gv.emotionId=b.dataset.gvem;gvRenderProControls();lucide.createIcons();
+    }));
+    const emw=document.getElementById('gvEmotionMoreWrap');
+    if(emw&&LEGACY_EMOTIONS.length>3){
+      const rem=LEGACY_EMOTIONS.length-3;
+      const hiddenActive=!eExp&&!visibleEmos.some(x=>x.id===state.gv.emotionId)?LEGACY_EMOTIONS.find(x=>x.id===state.gv.emotionId):null;
+      const activeTag=hiddenActive?` • ရွေးထား: ${hiddenActive.emoji||''} ${hiddenActive.label}`:'';
+      emw.innerHTML=`<button type="button" id="gvToggleEmotionsMore" class="w-full min-h-[38px] py-2 px-3 rounded-xl bg-main hover:bg-elevated border border-amber-500/30 text-xs font-bold accent-text flex items-center justify-center gap-1.5 active:scale-[0.99] transition">
+        <span class="truncate">${eExp?'ပြန်သိမ်းမည်':`More • ကျန် ${rem} မျိုးကြည့်ရန်${activeTag}`}</span>
+        <i data-lucide="${eExp?'chevron-up':'chevron-down'}" class="w-3.5 h-3.5 shrink-0"></i>
+      </button>`;
+      document.getElementById('gvToggleEmotionsMore')?.addEventListener('click',()=>{
+        state.gv.showAllEmotions=!state.gv.showAllEmotions;
+        gvRenderProControls();lucide.createIcons();
+      });
+    }
+  }
+  const ig=document.getElementById('gvIntensityGrid');
+  if(ig){
+    ig.innerHTML=GV_INTENSITIES.map((lbl,idx)=>`<button type="button" data-gvin="${idx}" class="py-2 px-2 rounded-xl text-xs font-bold border ${state.gv.intensityIdx===idx?'accent-border accent-bg text-black':'bg-main border-subtle text-slate-300'} transition">${lbl}</button>`).join('');
+    ig.querySelectorAll('[data-gvin]').forEach(b=>b.addEventListener('click',()=>{
+      state.gv.intensityIdx=Number(b.dataset.gvin);gvRenderProControls();
+    }));
+    const iv=document.getElementById('gvIntensityVal');
+    if(iv)iv.textContent=GV_INTENSITIES[state.gv.intensityIdx]||'ပုံမှန်';
+  }
+  const vt=document.getElementById('gvVocalTags');
+  if(vt&&!vt.dataset.ready){
+    vt.dataset.ready='1';
+    vt.innerHTML=GV_VOCAL_TAGS.map(t=>`<button type="button" data-gvtag="${t.tag}" class="px-2.5 py-1 rounded-lg bg-main border border-subtle hover:border-amber-500/50 text-[11px] text-slate-200 font-semibold active:scale-95 transition">${t.label}</button>`).join('');
+    vt.querySelectorAll('[data-gvtag]').forEach(b=>b.addEventListener('click',()=>{
+      const ta=document.getElementById('gvScriptInput');if(!ta)return;
+      const tag=b.dataset.gvtag,start=ta.selectionStart??ta.value.length,end=ta.selectionEnd??ta.value.length;
+      const before=ta.value.slice(0,start),after=ta.value.slice(end);
+      const padL=before&&!/\s$/.test(before)?' ':'',padR=after&&!/^\s/.test(after)?' ':' ';
+      ta.value=before+padL+tag+padR+after;
+      const pos=start+padL.length+tag.length+padR.length;
+      ta.focus();ta.setSelectionRange(pos,pos);
+      updateGvCharCount();showToast(`"${b.textContent}" (${tag}) ထည့်ပြီး`);
+    }));
+  }
+  gvRenderSpeedPresets();
+  gvRenderPresets();
+  document.querySelectorAll('.gv-mode-btn').forEach(b=>{
+    const act=b.dataset.gvmode===state.gv.mode;
+    b.className=`gv-mode-btn min-h-[42px] px-3 py-2 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition ${act?'accent-border accent-soft text-white':'border-subtle bg-main text-slate-400'}`;
+  });
+  const gb=document.getElementById('gvGenerateBtn');
+  if(gb&&!gb.disabled){
+    gb.innerHTML=`<i data-lucide="audio-waveform" class="w-4 h-4"></i><span>${state.gv.mode==='wav'?'✨ အသံ (WAV) ထုတ်လုပ်မည်':'✨ အသံ + SRT ထုတ်လုပ်မည်'}</span>`;
+  }
+}
+window._renderGvProControls=gvRenderProControls;
+
+document.querySelectorAll('.gv-mode-btn').forEach(b=>b.addEventListener('click',()=>{
+  state.gv.mode=b.dataset.gvmode;gvRenderProControls();lucide.createIcons();
+}));
+document.getElementById('gvManageKeysBtn')?.addEventListener('click',()=>switchRoom(6));
+document.getElementById('gvSavePresetBtn')?.addEventListener('click',()=>{
+  const inp=document.getElementById('gvPresetName'),name=(inp?.value||'').trim();
+  if(!name)return showToast('Preset နာမည် အရင်ရိုက်ပါ');
+  const list=gvLoadPresets();
+  list.unshift({name,voiceId:state.gv.voiceId,styleId:state.gv.styleId,emotionId:state.gv.emotionId,intensityIdx:state.gv.intensityIdx,speed:state.gv.speed});
+  gvSavePresets(list.slice(0,20));if(inp)inp.value='';gvRenderPresets();showToast(`Preset "${name}" သိမ်းပြီးပါပြီ`);
+});
+document.getElementById('gvInsertSampleBtn')?.addEventListener('click',()=>{
+  const m=LEGACY_CONTENT_MODES.find(x=>x.id===state.gv.styleId)||LEGACY_CONTENT_MODES[0];
+  if(!m?.sampleScript)return showToast('နမူနာစာသား မပါပါ');
+  document.getElementById('gvScriptInput').value=m.sampleScript;
+  updateGvCharCount();showToast(`"${m.label}" နမူနာစာသား ထည့်ပြီးပါပြီ`);
+});
+document.getElementById('gvSaveChunkBtn')?.addEventListener('click',()=>{
+  const v=Number(document.getElementById('gvChunkSize').value)||2500;
+  gvSavePrefs({chunkSize:v});updateGvCharCount();showToast(`Chunk: ${v.toLocaleString()} သိမ်းပြီးပါပြီ`);
+});
+document.getElementById('gvSaveSrtLenBtn')?.addEventListener('click',()=>{
+  const v=Number(document.getElementById('gvSrtLen').value)||26;
+  gvSavePrefs({srtLen:v});showToast(`SRT စာလုံးရေ (~${v} လုံး) သိမ်းပြီးပါပြီ`);
+});
+document.getElementById('gvChunkSize')?.addEventListener('change',updateGvCharCount);
+{
+  const GV_CHUNK_OPTIONS=[
+    {val:900,label:'900',sub:'တိုတို • တိကျ'},
+    {val:1500,label:'1,500',sub:'မျှတ • သဘာဝကျ'},
+    {val:2000,label:'2,000',sub:'စံနှုန်း • ညီညွတ်'},
+    {val:2500,label:'2,500',sub:'အမြန် • အကြံပြု'},
+    {val:3000,label:'3,000',sub:'စာရှည် • အပိုင်းနည်း'},
+    {val:3500,label:'3,500',sub:'အရှည်ဆုံး • အမြန်ဆုံး'}
+  ];
+  const modal=document.getElementById('gvChunkModal'),grid=document.getElementById('gvChunkOptionGrid'),sel=document.getElementById('gvChunkSize');
+  const renderChunkGrid=()=>{
+    if(!grid||!sel)return;
+    const cur=Number(sel.value)||2500;
+    grid.innerHTML=GV_CHUNK_OPTIONS.map(o=>{
+      const act=cur===o.val;
+      return `<button type="button" data-gvck="${o.val}" class="relative text-left p-3 rounded-xl border transition active:scale-[0.98] ${act?'border-amber-400/80 bg-gradient-to-br from-amber-500/20 via-amber-500/10 to-transparent shadow-lg shadow-amber-500/10':'border-white/10 bg-white/[0.03] hover:bg-white/[0.06] hover:border-amber-500/35'}">
+        <div class="flex items-center justify-between gap-1.5">
+          <span class="text-sm font-extrabold ${act?'text-amber-300':'text-slate-100'}">Chunk: ${o.label}</span>
+          <span class="w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${act?'border-amber-400 bg-amber-400 text-black':'border-slate-500'}">${act?'✓':''}</span>
+        </div>
+        <div class="text-[11px] mt-1 ${act?'text-amber-200/90':'text-slate-400'}">${o.sub}</div>
+      </button>`;
+    }).join('');
+    grid.querySelectorAll('[data-gvck]').forEach(b=>b.addEventListener('click',()=>{
+      sel.value=String(b.dataset.gvck);
+      updateGvCharCount();
+      modal.classList.add('hidden');
+      showToast(`Chunk: ${Number(b.dataset.gvck).toLocaleString()} ရွေးပြီးပါပြီ`);
+    }));
+  };
+  document.getElementById('gvChunkPickerBtn')?.addEventListener('click',()=>{renderChunkGrid();modal?.classList.remove('hidden')});
+  document.getElementById('gvCloseChunkModal')?.addEventListener('click',()=>modal?.classList.add('hidden'));
+  modal?.addEventListener('click',e=>{if(e.target===modal)modal.classList.add('hidden')});
+}
+document.getElementById('gvClearScriptBtn')?.addEventListener('click',()=>{
+  document.getElementById('gvScriptInput').value='';updateGvCharCount();showToast('စာသား ရှင်းပြီးပါပြီ');
+});
+document.getElementById('gvUndoPolishBtn')?.addEventListener('click',()=>{
+  if(gvPrePolishText==null)return;
+  document.getElementById('gvScriptInput').value=gvPrePolishText;
+  updateGvCharCount();showToast('မူလစာသား ပြန်ယူပြီးပါပြီ');
+});
+
+{
+  const modal=document.getElementById('gvPromptModal'),list=document.getElementById('gvPromptTemplateList');
+  const escHtml=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  if(list){
+    list.innerHTML=GV_PROMPT_TEMPLATES.map((t,i)=>`
+      <div class="rounded-xl border border-white/10 bg-white/[0.04] hover:border-purple-400/45 transition overflow-hidden">
+        <div class="flex items-center justify-between gap-2 px-3 py-2.5">
+          <button type="button" data-gvpt="${i}" class="flex-1 min-w-0 text-left text-xs font-bold text-slate-100 hover:text-purple-200 truncate py-0.5">${escHtml(t.title)}</button>
+          <button type="button" data-gvpt-more="${i}" class="px-2.5 py-1 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/35 text-purple-200 text-[11px] font-bold shrink-0 transition">More</button>
+        </div>
+        <div data-gvpt-desc="${i}" class="hidden px-3 pb-3">
+          <div class="p-2.5 rounded-lg bg-black/35 border border-white/10 text-[11px] text-slate-300 leading-relaxed">${escHtml(t.prompt)}</div>
+        </div>
+      </div>
+    `).join('');
+    list.querySelectorAll('[data-gvpt]').forEach(b=>b.addEventListener('click',()=>{
+      const item=GV_PROMPT_TEMPLATES[Number(b.dataset.gvpt)];
+      if(item){document.getElementById('gvPolishPrompt').value=item.prompt;showToast('စာစီညွှန်ကြားချက် ထည့်ပြီးပါပြီ')}
+      modal.classList.add('hidden');
+    }));
+    list.querySelectorAll('[data-gvpt-more]').forEach(b=>b.addEventListener('click',e=>{
+      e.stopPropagation();
+      const idx=b.dataset.gvptMore;
+      const desc=list.querySelector(`[data-gvpt-desc="${idx}"]`);
+      if(!desc)return;
+      const open=desc.classList.toggle('hidden');
+      b.textContent=open?'More':'Hide';
+      b.classList.toggle('bg-amber-500/25',!open);
+      b.classList.toggle('border-amber-400/45',!open);
+      b.classList.toggle('text-amber-200',!open);
+    }));
+  }
+  document.getElementById('gvMorePromptsBtn')?.addEventListener('click',()=>modal.classList.remove('hidden'));
+  document.getElementById('gvClosePromptModal')?.addEventListener('click',()=>modal.classList.add('hidden'));
+  modal?.addEventListener('click',e=>{if(e.target===modal)modal.classList.add('hidden')});
+}
+{
+  const GV_LANG_OPTIONS=[
+    {val:'my',label:'မြန်မာ (Burmese)',sub:'Myanmar Voice'},
+    {val:'en',label:'English',sub:'English Voice'},
+    {val:'th',label:'ไทย (Thai)',sub:'Thai Voice'},
+    {val:'zh',label:'中文 (Chinese)',sub:'Chinese Voice'},
+    {val:'ja',label:'日本語 (Japanese)',sub:'Japanese Voice'},
+    {val:'ko',label:'한국어 (Korean)',sub:'Korean Voice'}
+  ];
+  const modal=document.getElementById('gvLangModal'),grid=document.getElementById('gvLangOptionGrid'),sel=document.getElementById('gvLangSelect'),lbl=document.getElementById('gvLangPickerLabel');
+  const syncLangLabel=()=>{
+    if(!sel||!lbl)return;
+    const found=GV_LANG_OPTIONS.find(o=>o.val===sel.value)||GV_LANG_OPTIONS[0];
+    lbl.textContent=found.label;
+  };
+  const renderLangGrid=()=>{
+    if(!grid||!sel)return;
+    const cur=sel.value||'my';
+    grid.innerHTML=GV_LANG_OPTIONS.map(o=>{
+      const act=cur===o.val;
+      return `<button type="button" data-gvlg="${o.val}" class="relative text-left p-3 rounded-xl border transition active:scale-[0.98] ${act?'border-purple-400/80 bg-gradient-to-br from-purple-500/20 via-purple-500/10 to-transparent shadow-lg shadow-purple-500/10':'border-white/10 bg-white/[0.04] hover:bg-white/[0.07] hover:border-purple-400/40'}">
+        <div class="flex items-center justify-between gap-1.5">
+          <span class="text-xs font-extrabold ${act?'text-purple-200':'text-slate-100'} truncate">${o.label}</span>
+          <span class="w-4 h-4 rounded-full border flex items-center justify-center text-[10px] shrink-0 ${act?'border-purple-400 bg-purple-400 text-black font-bold':'border-slate-500'}">${act?'✓':''}</span>
+        </div>
+        <div class="text-[11px] mt-1 ${act?'text-purple-200/85':'text-slate-400'}">${o.sub}</div>
+      </button>`;
+    }).join('');
+    grid.querySelectorAll('[data-gvlg]').forEach(b=>b.addEventListener('click',()=>{
+      sel.value=b.dataset.gvlg;
+      syncLangLabel();
+      modal.classList.add('hidden');
+      const found=GV_LANG_OPTIONS.find(o=>o.val===sel.value);
+      showToast(`${found?found.label:sel.value} ရွေးပြီးပါပြီ`);
+    }));
+  };
+  syncLangLabel();
+  document.getElementById('gvLangPickerBtn')?.addEventListener('click',()=>{renderLangGrid();modal?.classList.remove('hidden')});
+  document.getElementById('gvCloseLangModal')?.addEventListener('click',()=>modal?.classList.add('hidden'));
+  modal?.addEventListener('click',e=>{if(e.target===modal)modal.classList.add('hidden')});
+}
+{
+  const GV_SRT_OPTIONS=[
+    {val:'14',label:'SRT: အနည်းဆုံး (~၁၄ လုံး)',sub:'စာတန်းတိုတို • စာလုံးကြီးကြီး'},
+    {val:'20',label:'SRT: အတိုဆုံး (~၂၀ လုံး)',sub:'Reels / Shorts အတို'},
+    {val:'26',label:'SRT: တိုတို (TikTok ~၂၆ လုံး)',sub:'TikTok အတွက် အကြံပြု'},
+    {val:'36',label:'SRT: ပုံမှန် (~၃၆ လုံး)',sub:'Facebook / Standard'},
+    {val:'52',label:'SRT: YouTube (~၅၂ လုံး)',sub:'YouTube 16:9 ရှည်ရှည်'}
+  ];
+  const modal=document.getElementById('gvSrtLenModal'),grid=document.getElementById('gvSrtLenOptionGrid'),sel=document.getElementById('gvSrtLen'),lbl=document.getElementById('gvSrtLenPickerLabel');
+  const syncSrtLabel=()=>{
+    if(!sel||!lbl)return;
+    const found=GV_SRT_OPTIONS.find(o=>o.val===String(sel.value))||GV_SRT_OPTIONS[2];
+    lbl.textContent=found.label;
+  };
+  const renderSrtGrid=()=>{
+    if(!grid||!sel)return;
+    const cur=String(sel.value||'26');
+    grid.innerHTML=GV_SRT_OPTIONS.map(o=>{
+      const act=cur===o.val;
+      return `<button type="button" data-gvsrt="${o.val}" class="w-full text-left p-3 rounded-xl border transition active:scale-[0.98] ${act?'border-sky-400/80 bg-gradient-to-br from-sky-500/20 via-sky-500/10 to-transparent shadow-lg shadow-sky-500/10':'border-white/10 bg-white/[0.04] hover:bg-white/[0.07] hover:border-sky-400/40'}">
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold ${act?'text-sky-200':'text-slate-100'} truncate">${o.label}</div>
+            <div class="text-[11px] mt-0.5 ${act?'text-sky-200/80':'text-slate-400'}">${o.sub}</div>
+          </div>
+          <span class="w-5 h-5 rounded-full border flex items-center justify-center text-[11px] shrink-0 ${act?'border-sky-400 bg-sky-400 text-black font-bold':'border-slate-500'}">${act?'✓':''}</span>
+        </div>
+      </button>`;
+    }).join('');
+    grid.querySelectorAll('[data-gvsrt]').forEach(b=>b.addEventListener('click',()=>{
+      sel.value=b.dataset.gvsrt;
+      syncSrtLabel();
+      modal.classList.add('hidden');
+      const found=GV_SRT_OPTIONS.find(o=>o.val===sel.value);
+      showToast(`${found?found.label:sel.value} ရွေးပြီးပါပြီ`);
+    }));
+  };
+  syncSrtLabel();
+  document.getElementById('gvSrtLenPickerBtn')?.addEventListener('click',()=>{renderSrtGrid();modal?.classList.remove('hidden')});
+  document.getElementById('gvCloseSrtLenModal')?.addEventListener('click',()=>modal?.classList.add('hidden'));
+  modal?.addEventListener('click',e=>{if(e.target===modal)modal.classList.add('hidden')});
+}
+
+// Keep gvCall(models,body,key) 100% compatible with Room 2 (optional 4th signal arg)
+async function gvCall(models,body,key,signal){let last;for(const m of models){const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(body),signal});if(r.ok)return(await r.json()).candidates?.[0]?.content?.parts||[];last=r.status;if(r.status!==404&&r.status!==400)break}throw Object.assign(Error('Gemini error '+last),{status:last})}
+const gvChunks=(t,maxLen=2500)=>(t.match(/[^။.!?\n]+[။.!?\n]*/g)||[t]).reduce((m,p)=>{if(m.length&&(m.at(-1)+p).length<maxLen)m[m.length-1]+=p;else m.push(p);return m},[]).filter(x=>x.trim());
 function gvWav(pcm,rate){const h=new DataView(new ArrayBuffer(44)),w=(o,t)=>[...t].forEach((c,i)=>h.setUint8(o+i,c.charCodeAt(0)));w(0,'RIFF');h.setUint32(4,36+pcm.length,true);w(8,'WAVEfmt ');h.setUint32(16,16,true);h.setUint16(20,1,true);h.setUint16(22,1,true);h.setUint32(24,rate,true);h.setUint32(28,rate*2,true);h.setUint16(32,2,true);h.setUint16(34,16,true);w(36,'data');h.setUint32(40,pcm.length,true);return new Blob([h,pcm],{type:'audio/wav'})}
-const gvTime=t=>new Date(Math.round(t*1000)).toISOString().slice(11,23).replace('.',',');
-document.getElementById('gvGenerateBtn').addEventListener('click',async e=>{const btn=e.currentTarget,text=document.getElementById('gvScriptInput').value.trim();if(!text)return showToast('စာ အရင်ရိုက်ပါ');
-const voice=GEMINI_VOICES_30.find(v=>v.id===state.gv.voiceId).name,st=gvVal('gvStyle',LEGACY_CONTENT_MODES),em=gvVal('gvEmo',LEGACY_EMOTIONS),pw=gvVal('gvPower',VOICE_INTENSITIES),name=x=>typeof x==='string'?x:x.prompt||x.label||x.name;
-const note=`Read the following aloud. Style: ${name(st)}. Emotion: ${name(em)}. Intensity: ${pw}. Pace: ${state.gv.speed}x. Pitch shift: ${state.gv.pitch}. Read only the text after the colon:\n`,parts=gvChunks(text),old=btn.innerHTML;let done=0;btn.disabled=true;btn.textContent='အသံထုတ်နေပါတယ် 0%';
-try{const clips=await KH_run(state.geminiKeys,parts.map(t=>async key=>{const r=await gvCall(['gemini-3.8-flash-tts','gemini-2.5-flash-preview-tts'],{contents:[{parts:[{text:note+t}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:voice}}}}},key),d=r.find(p=>p.inlineData)?.inlineData;if(!d)throw Error('အသံ ပြန်မရပါ');btn.textContent=`အသံထုတ်နေပါတယ် ${Math.round(++done/parts.length*100)}%`;return d}));
-const rate=+(/rate=(\d+)/.exec(clips[0].mimeType)?.[1]||24000);let pcms=clips.map(c=>{let u=Uint8Array.from(atob(c.data),x=>x.charCodeAt(0));return u[0]===82&&u[1]===73?u.slice(44):u});
-let at=0,n=0,srt='';pcms.forEach((p,i)=>{const dur=p.length/2/rate,sent=(parts[i].match(/[^။.!?\n]+[။.!?]*/g)||[parts[i]]).map(x=>x.trim()).filter(Boolean),total=sent.join('').length;sent.forEach(x=>{const d=dur*x.length/total;srt+=`${++n}\n${gvTime(at)} --> ${gvTime(at+d)}\n${x}\n\n`;at+=d})});
-const all=new Uint8Array(pcms.reduce((a,p)=>a+p.length,0));pcms.reduce((o,p)=>(all.set(p,o),o+p.length),0);gvOut={wav:gvWav(all,rate),srt};gvAudio.pause();gvAudio=new Audio(URL.createObjectURL(gvOut.wav));
-document.getElementById('gvPlayOutputBtn').closest('.hidden')?.classList.remove('hidden');showToast('✓ အသံရပါပြီ')}catch(err){showToast('မအောင်မြင်ပါ: '+err.message)}btn.disabled=false;btn.innerHTML=old});
-document.getElementById('gvPlayOutputBtn').addEventListener('click',()=>{if(!gvOut)return showToast('အသံ အရင်ထုတ်ပါ');gvAudio.paused?gvAudio.play():gvAudio.pause()});
-document.getElementById('gvDownloadOutputBtn').addEventListener('click',()=>{if(!gvOut)return showToast('အသံ အရင်ထုတ်ပါ');const base='khunhla-'+Date.now();[[gvOut.wav,'.wav'],[new Blob([gvOut.srt],{type:'text/plain'}),'.srt']].forEach(([b,x],i)=>setTimeout(()=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=base+x;a.click()},i*600))});
-document.getElementById('gvPolish').addEventListener('click',async()=>{const box=document.getElementById('gvScriptInput'),t=box.value.trim();if(!t)return showToast('စာ အရင်ရိုက်ပါ');showToast('Script စီနေပါတယ်...');const em=gvVal('gvEmo',LEGACY_EMOTIONS);
-try{const[out]=await KH_run(state.geminiKeys,[async key=>(await gvCall(['gemini-3.5-flash-lite','gemini-3.8-flash'],{contents:[{parts:[{text:`Rewrite this script for voice-over in the same language, ${em.label||em} mood. Keep every fact. Short natural sentences. Return only the script.\n\n${t}`}]}]},key)).map(p=>p.text||'').join('').trim()]);if(out){box.value=out;updateGvCharCount();showToast('✓ စီပြီးပါပြီ')}}catch(err){showToast('မအောင်မြင်ပါ: '+err.message)}});
+const gvTime=t=>{const ms=Math.max(0,Math.round((Number.isFinite(t)?t:0)*1000));const h=Math.floor(ms/3600000),m=Math.floor((ms%3600000)/60000),sec=Math.floor((ms%60000)/1000),rem=ms%1000;return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')},${String(rem).padStart(3,'0')}`};
+const gvShortTime=t=>{const s=Math.max(0,Math.floor(Number.isFinite(t)?t:0));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
+const gvTriggerDownload=(blob,filename)=>{const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000)};
+const gvStripTags=t=>String(t||'').replace(/<(?:short|long)\s*pause>/gi,' ').replace(/\[[^\]]+\]/g,' ').replace(/\s+/g,' ').trim();
+const gvSplitSrtCues=(a,b,text,maxLen)=>{
+  const cleanText=gvStripTags(text);if(!cleanText)return[];
+  const words=(typeof Intl!=='undefined'&&Intl.Segmenter)?[...new Intl.Segmenter(undefined,{granularity:'word'}).segment(cleanText)].map(x=>x.segment):cleanText.split(/(\s+)/);
+  const out=[''];for(const w of words){if((out.at(-1)+w).length>maxLen&&out.at(-1).trim())out.push('');out[out.length-1]+=w}
+  const lines=out.map(x=>x.trim()).filter(Boolean);if(!lines.length)return[];
+  const total=lines.reduce((acc,x)=>acc+x.length,0)||1;let cur=a;
+  return lines.map(x=>{const d=(b-a)*x.length/total,item={a:cur,b:cur+d,text:x};cur+=d;return item});
+};
+const gvBuildSrtText=()=>gvOut?.cues?.length?gvOut.cues.map((c,i)=>`${i+1}\n${gvTime(c.a+state.gv.srtOffset)} --> ${gvTime(Math.max(c.a+state.gv.srtOffset+0.05,c.b+state.gv.srtOffset))}\n${c.text}`).join('\n\n'):'';
+
+function gvDrawWave(progress=0){
+  const cv=document.getElementById('gvWaveCanvas');if(!cv||!gvOut?.peaks?.length)return;
+  const dpr=window.devicePixelRatio||1,w=cv.clientWidth||300,h=cv.clientHeight||64;
+  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
+  const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+  const peaks=gvOut.peaks,barW=w/peaks.length,mid=h/2;
+  for(let i=0;i<peaks.length;i++){
+    const bh=Math.max(3,peaks[i]*(h*0.86));
+    const x=i*barW,played=(i/peaks.length)<=progress;
+    ctx.fillStyle=played?'#38bdf8':'#334155';
+    ctx.fillRect(x+0.5,mid-bh/2,Math.max(1.5,barW-1.5),bh);
+  }
+}
+
+function gvRenderSrtCues(){
+  const panel=document.getElementById('gvSrtPanel'),list=document.getElementById('gvSrtCueList'),cnt=document.getElementById('gvSrtCueCount'),rst=document.getElementById('gvShiftReset');
+  if(!panel||!list)return;
+  if(!gvOut?.cues?.length){panel.classList.add('hidden');return}
+  panel.classList.remove('hidden');
+  if(cnt)cnt.textContent=`${gvOut.cues.length} ပိုင်း`;
+  if(rst)rst.textContent=`${state.gv.srtOffset>=0?'+':''}${state.gv.srtOffset.toFixed(1)}s`;
+  const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  list.innerHTML=gvOut.cues.map((c,i)=>{
+    const st=Math.max(0,c.a+state.gv.srtOffset),en=Math.max(st+0.05,c.b+state.gv.srtOffset);
+    return `<div data-gvcue="${i}" class="bg-surface border border-subtle rounded-lg p-2 flex flex-col sm:flex-row sm:items-center gap-1.5">
+      <button type="button" data-gvjump="${st}" class="text-[10px] font-mono text-sky-400 hover:underline shrink-0 text-left">#${i+1} • ${gvShortTime(st)} → ${gvShortTime(en)}</button>
+      <input type="text" data-gvcue-in="${i}" value="${esc(c.text)}" class="flex-1 min-w-0 bg-main border border-subtle rounded-md px-2 py-1 text-xs text-slate-100" />
+    </div>`;
+  }).join('');
+  list.querySelectorAll('[data-gvjump]').forEach(b=>b.addEventListener('click',()=>{
+    if(!gvAudio)return;gvAudio.currentTime=Number(b.dataset.gvjump)||0;if(gvAudio.paused)gvAudio.play().catch(()=>{});
+  }));
+  list.querySelectorAll('[data-gvcue-in]').forEach(inp=>inp.addEventListener('input',()=>{
+    const idx=Number(inp.dataset.gvcueIn);if(gvOut?.cues?.[idx])gvOut.cues[idx].text=inp.value;
+  }));
+}
+
+function gvSyncPlayerUI(){
+  const b=document.getElementById('gvPlayOutputBtn');
+  if(b)b.textContent=(gvAudio&&!gvAudio.paused)?'⏸':'▶';
+  const cur=gvAudio?.currentTime||0,dur=Number.isFinite(gvAudio?.duration)&&gvAudio.duration>0?gvAudio.duration:(gvOut?.duration||0);
+  const ct=document.getElementById('gvCurTime'),tt=document.getElementById('gvTotTime'),sk=document.getElementById('gvSeekBar');
+  if(ct)ct.textContent=gvShortTime(cur);
+  if(tt)tt.textContent=gvShortTime(dur);
+  if(sk&&dur>0)sk.value=String(Math.min(100,(cur/dur)*100));
+  gvDrawWave(dur>0?cur/dur:0);
+  const live=document.getElementById('gvLiveSubBox');
+  if(live&&gvOut?.cues?.length){
+    const adj=cur-state.gv.srtOffset;
+    const hit=gvOut.cues.find(c=>adj>=c.a&&adj<=c.b);
+    live.textContent=hit?hit.text:'...';
+  }
+}
+
+document.getElementById('gvWaveCanvas')?.addEventListener('click',e=>{
+  if(!gvOut||!gvAudio)return;
+  const r=e.currentTarget.getBoundingClientRect(),ratio=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));
+  const dur=Number.isFinite(gvAudio.duration)&&gvAudio.duration>0?gvAudio.duration:(gvOut.duration||0);
+  if(dur>0){gvAudio.currentTime=ratio*dur;gvSyncPlayerUI()}
+});
+document.getElementById('gvSeekBar')?.addEventListener('input',e=>{
+  if(!gvOut||!gvAudio)return;
+  const dur=Number.isFinite(gvAudio.duration)&&gvAudio.duration>0?gvAudio.duration:(gvOut.duration||0);
+  if(dur>0){gvAudio.currentTime=(Number(e.target.value)/100)*dur;gvSyncPlayerUI()}
+});
+document.getElementById('gvPlayerSpeed')?.addEventListener('change',e=>{
+  const r=Number(e.target.value)||1;if(gvAudio)gvAudio.playbackRate=r;
+});
+document.getElementById('gvShiftMinus')?.addEventListener('click',()=>{state.gv.srtOffset=Math.round((state.gv.srtOffset-0.2)*10)/10;gvRenderSrtCues();gvSyncPlayerUI()});
+document.getElementById('gvShiftReset')?.addEventListener('click',()=>{state.gv.srtOffset=0;gvRenderSrtCues();gvSyncPlayerUI()});
+document.getElementById('gvShiftPlus')?.addEventListener('click',()=>{state.gv.srtOffset=Math.round((state.gv.srtOffset+0.2)*10)/10;gvRenderSrtCues();gvSyncPlayerUI()});
+document.getElementById('gvCopySrtBtn')?.addEventListener('click',()=>{
+  const s=gvBuildSrtText();s?copyText(s,'SRT Copy ကူးပြီးပါပြီ'):showToast('SRT မရှိသေးပါ');
+});
+document.getElementById('gvCancelBtn')?.addEventListener('click',()=>{
+  if(gvAbort){gvAbort.abort();showToast('အသံထုတ်လုပ်မှုကို ရပ်တန့်လိုက်ပါပြီ')}
+});
+
+function gvDownsampleTo16kWav(pcmBytes,srcRate){
+  const samples=new Int16Array(pcmBytes.buffer,pcmBytes.byteOffset,Math.floor(pcmBytes.byteLength/2));
+  const ratio=srcRate/16000,outLen=Math.max(1,Math.floor(samples.length/ratio)),out=new Uint8Array(outLen*2),dv=new DataView(out.buffer);
+  for(let i=0;i<outLen;i++){const idx=Math.min(samples.length-1,Math.floor(i*ratio));dv.setInt16(i*2,samples[idx],true)}
+  return gvWav(out,16000);
+}
+
+document.getElementById('gvGenerateBtn').addEventListener('click',async e=>{
+  const btn=e.currentTarget,text=document.getElementById('gvScriptInput').value.trim();
+  if(!text)return showToast('စာ အရင်ရိုက်ပါ');
+  const voiceObj=GEMINI_VOICES_30.find(v=>v.id===state.gv.voiceId)||GEMINI_VOICES_30[0];
+  const voice=voiceObj.name;
+  const st=LEGACY_CONTENT_MODES.find(x=>x.id===state.gv.styleId)||LEGACY_CONTENT_MODES[0];
+  const em=LEGACY_EMOTIONS.find(x=>x.id===state.gv.emotionId)||LEGACY_EMOTIONS[0];
+  const pw=GV_INTENSITIES[state.gv.intensityIdx]||'ပုံမှန်';
+  const customNote=(document.getElementById('gvCustomNote')?.value||'').trim();
+  const chunkSz=Number(document.getElementById('gvChunkSize')?.value)||2500;
+  const srtMaxLen=Number(document.getElementById('gvSrtLen')?.value)||26;
+  const lang=document.getElementById('gvLangSelect')?.value||'my';
+  const wantSrt=state.gv.mode!=='wav';
+  const note=`Read the following aloud naturally. Style: ${st.stylePrompt||st.label}. Emotion: ${em.prompt||em.label}. Intensity: ${pw}. Pace: ${state.gv.speed}x. Pitch shift: ${state.gv.pitch}%.${customNote?' Extra instruction: '+customNote+'.':''} Honor any <short pause>, <long pause>, or [vocal tags] expressively without reading the tag words aloud. Read only the text after the colon:\n`;
+  const parts=gvChunks(text,chunkSz),old=btn.innerHTML;
+  const wrap=document.getElementById('gvGenProgWrap'),lbl=document.getElementById('gvGenProgLabel'),meta=document.getElementById('gvGenProgMeta'),bar=document.getElementById('gvProgressBar'),cBtn=document.getElementById('gvCancelBtn');
+  gvAbort=new AbortController();
+  const t0=performance.now();
+  let curPct=0,curLabel=`${voice} ဖြင့် အသံထုတ်လုပ်နေသည်...`;
+  const timer=setInterval(()=>{if(meta)meta.textContent=`${((performance.now()-t0)/1000).toFixed(1)}s • ${curPct}%`},200);
+  const setProg=(p,l)=>{curPct=p;curLabel=l;if(lbl)lbl.textContent=l;if(bar)bar.style.width=`${p}%`;if(meta)meta.textContent=`${((performance.now()-t0)/1000).toFixed(1)}s • ${p}%`};
+
+  btn.disabled=true;btn.textContent=wantSrt?'အသံ + SRT ထုတ်လုပ်နေပါသည်...':'အသံ ထုတ်လုပ်နေပါသည်...';
+  wrap?.classList.remove('hidden');cBtn?.classList.remove('hidden');setProg(2,curLabel);
+
+  try{
+    let done=0;
+    const ttsWeight=wantSrt&&(state.groqKeys||[]).length?80:95;
+    const clips=await KH_run(state.geminiKeys,parts.map(t=>async key=>{
+      if(gvAbort.signal.aborted)throw Error('ရပ်တန့်လိုက်ပါပြီ');
+      const r=await gvCall(['gemini-3.8-flash-tts','gemini-2.5-flash-preview-tts'],{contents:[{parts:[{text:note+t}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:voice}}}}},key,gvAbort.signal);
+      const d=r.find(p=>p.inlineData)?.inlineData;
+      if(!d||!d.data)throw Error('အသံ ပြန်မရပါ');
+      done++;setProg(Math.round(done/parts.length*ttsWeight),`${voice} ဖြင့် အသံထုတ်လုပ်နေသည် (${done}/${parts.length})...`);
+      return d;
+    }));
+    const rate=Number(/rate=(\d+)/.exec(clips[0]?.mimeType||'')?.[1])||24000;
+    const pcms=clips.map(c=>{const u=Uint8Array.from(atob(c.data),x=>x.charCodeAt(0));return u.length>44&&u[0]===82&&u[1]===73?u.slice(44):u});
+    const all=new Uint8Array(pcms.reduce((a,p)=>a+p.length,0));
+    pcms.reduce((o,p)=>(all.set(p,o),o+p.length),0);
+    const wavBlob=gvWav(all,rate);
+    const totalDur=all.length/2/rate;
+
+    const s16=new Int16Array(all.buffer,all.byteOffset,Math.floor(all.byteLength/2));
+    const bars=72,step=Math.max(1,Math.floor(s16.length/bars)),peaks=[];
+    for(let i=0;i<bars;i++){
+      let mx=0;const start=i*step,end=Math.min(s16.length,start+step);
+      for(let j=start;j<end;j+=Math.max(1,Math.floor(step/64))){const v=Math.abs(s16[j])/32768;if(v>mx)mx=v}
+      peaks.push(mx);
+    }
+
+    let cues=[],srtSource='';
+    if(wantSrt){
+      if((state.groqKeys||[]).length&&!gvAbort.signal.aborted){
+        try{
+          setProg(85,'Groq က အသံကို နားထောင်ပေးနေသည် (whisper-large-v3-turbo)...');
+          const segBytes=300*rate*2,nSeg=Math.max(1,Math.ceil(all.length/segBytes));
+          let gDone=0;
+          const gRes=await KH_run(state.groqKeys,Array.from({length:nSeg},(_,i)=>async key=>{
+            const slice=all.subarray(i*segBytes,(i+1)*segBytes);
+            const f=new FormData();
+            f.append('file',gvDownsampleTo16kWav(slice,rate),'a.wav');
+            f.append('model','whisper-large-v3-turbo');
+            f.append('response_format','verbose_json');
+            if(lang&&lang!=='auto')f.append('language',lang);
+            const r=await fetch('https://api.groq.com/openai/v1/audio/transcriptions',{method:'POST',headers:{Authorization:'Bearer '+key},body:f,signal:gvAbort.signal});
+            if(!r.ok)throw Object.assign(Error('Groq error '+r.status),{status:r.status});
+            const j=await r.json();
+            gDone++;setProg(85+Math.round(gDone/nSeg*13),`Groq Whisper ချိန်ညှိနေသည် (${gDone}/${nSeg})...`);
+            return(j.segments||[]).map(q=>{const a=i*300+(Number(q.start)||0),b=Math.max(a+0.1,i*300+(Number(q.end)||0));return{a,b,text:String(q.text||'').trim()}});
+          }));
+          const rawCues=gRes.flat().filter(c=>c.text);
+          if(rawCues.length){cues=rawCues.flatMap(c=>gvSplitSrtCues(c.a,c.b,c.text,srtMaxLen));srtSource='Groq Whisper'}
+        }catch(gErr){
+          if(gvAbort.signal.aborted)throw gErr;
+        }
+      }
+      if(!cues.length){
+        let at=0;
+        pcms.forEach((p,i)=>{
+          const dur=p.length/2/rate;
+          const clean=gvStripTags(parts[i]);
+          const sent=(clean.match(/[^။.!?\n]+[။.!?]*/g)||[clean]).map(x=>x.trim()).filter(Boolean);
+          const tot=sent.join('').length||1;
+          sent.forEach(x=>{const d=dur*x.length/tot;cues.push(...gvSplitSrtCues(at,at+d,x,srtMaxLen));at+=d});
+        });
+        srtSource='Auto Timing';
+      }
+    }
+
+    const elapsed=((performance.now()-t0)/1000).toFixed(1);
+    state.gv.srtOffset=0;
+    gvOut={wav:wavBlob,cues,peaks,voice,rate,duration:totalDur,elapsed,srtSource};
+    gvAudio.pause();
+    if(gvAudioUrl)URL.revokeObjectURL(gvAudioUrl);
+    gvAudioUrl=URL.createObjectURL(gvOut.wav);
+    gvAudio=new Audio(gvAudioUrl);
+    const pSpd=Number(document.getElementById('gvPlayerSpeed')?.value)||1;
+    gvAudio.playbackRate=pSpd;
+    gvAudio.addEventListener('play',gvSyncPlayerUI);
+    gvAudio.addEventListener('pause',gvSyncPlayerUI);
+    gvAudio.addEventListener('ended',gvSyncPlayerUI);
+    gvAudio.addEventListener('timeupdate',gvSyncPlayerUI);
+    window._gvOutputAudio=gvAudio;
+
+    const sizeLabel=wavBlob.size>=1024*1024?`${(wavBlob.size/(1024*1024)).toFixed(2)} MB`:`${Math.max(1,Math.round(wavBlob.size/1024))} KB`;
+    document.getElementById('gvResultMeta').textContent=`${voice} • ${(rate/1000).toFixed(0)}kHz${srtSource?' • SRT: '+srtSource:''}`;
+    document.getElementById('gvMetricsRow').innerHTML=`
+      <span class="px-2.5 py-1 rounded-lg bg-main border border-subtle text-emerald-300">⏱ အသံကြာချိန်: ${gvShortTime(totalDur)}</span>
+      <span class="px-2.5 py-1 rounded-lg bg-main border border-subtle text-sky-300">⚡ ထုတ်လုပ်ကြာချိန်: ${elapsed}s</span>
+      <span class="px-2.5 py-1 rounded-lg bg-main border border-subtle text-amber-300">💾 ဖိုင်ဆိုဒ်: ${sizeLabel}</span>
+    `;
+    const srtBtn=document.getElementById('gvDownloadSrtBtn');
+    if(srtBtn)srtBtn.classList.toggle('opacity-40',!cues.length);
+    document.getElementById('gvResultBox').classList.remove('hidden');
+    gvRenderSrtCues();gvSyncPlayerUI();
+    setProg(100,`ပြီးပါပြီ — အသံကြာချိန် ${gvShortTime(totalDur)} (${elapsed}s)`);
+    showToast(`✓ ပြီးပါပြီ (${gvShortTime(totalDur)})`);
+  }catch(err){
+    setProg(0,'မအောင်မြင်ပါ: '+err.message);
+    showToast(err.message);
+  }finally{
+    clearInterval(timer);gvAbort=null;
+    btn.disabled=false;btn.innerHTML=old;cBtn?.classList.add('hidden');lucide.createIcons();
+  }
+});
+
+document.getElementById('gvPlayOutputBtn').addEventListener('click',()=>{
+  if(!gvOut)return showToast('အသံ အရင်ထုတ်ပါ');
+  if(gvPreviewAudio)gvPreviewAudio.pause();
+  if(gvAudio.paused){
+    const p=gvAudio.play();
+    if(p&&typeof p.catch==='function')p.catch(()=>showToast('အသံဖွင့်မရပါ — ထပ်နှိပ်ကြည့်ပါ'));
+  }else{gvAudio.pause()}
+});
+document.getElementById('gvDownloadOutputBtn').addEventListener('click',()=>{
+  if(!gvOut)return showToast('အသံ အရင်ထုတ်ပါ');
+  const raw=(document.getElementById('gvWavFileName')?.value||'Khun Hla Recap').trim().replace(/[\\/:*?"<>|]/g,'_')||'Khun Hla Recap';
+  gvTriggerDownload(gvOut.wav,`${raw}.wav`);
+  showToast('✓ WAV ဒေါင်းလုဒ် စတင်ပါပြီ');
+});
+document.getElementById('gvDownloadSrtBtn').addEventListener('click',()=>{
+  const srt=gvBuildSrtText();
+  if(!srt)return showToast('SRT မရှိသေးပါ');
+  const raw=(document.getElementById('gvSrtFileName')?.value||'Khun Hla Recap').trim().replace(/[\\/:*?"<>|]/g,'_')||'Khun Hla Recap';
+  gvTriggerDownload(new Blob([srt],{type:'text/plain;charset=utf-8'}),`${raw}.srt`);
+  showToast('✓ SRT ဒေါင်းလုဒ် စတင်ပါပြီ');
+});
+
+document.getElementById('gvPolish').addEventListener('click',async e=>{
+  const btn=e.currentTarget,box=document.getElementById('gvScriptInput'),t=box.value.trim();
+  if(!t)return showToast('စာ အရင်ရိုက်ပါ');
+  const oldHtml=btn.innerHTML,wrap=document.getElementById('gvPolishProgWrap'),lbl=document.getElementById('gvPolishProgLabel'),meta=document.getElementById('gvPolishProgMeta'),bar=document.getElementById('gvPolishProgBar');
+  const custom=(document.getElementById('gvPolishPrompt')?.value||'').trim();
+  const targetLang=document.getElementById('gvPolishLang')?.value||'auto';
+  const addTags=!!document.getElementById('gvPolishAddTags')?.checked;
+  const em=LEGACY_EMOTIONS.find(x=>x.id===state.gv.emotionId)||LEGACY_EMOTIONS[0];
+  const st=LEGACY_CONTENT_MODES.find(x=>x.id===state.gv.styleId)||LEGACY_CONTENT_MODES[0];
+  const langRule=targetLang==='auto'?'Keep the same language as the input.':'Translate and write in natural '+targetLang+'.';
+  const tagRule=addTags?'Insert <short pause> and <long pause> naturally between dramatic beats where a narrator should pause.':'Do not insert any pause tags or bracket tags.';
+  const promptText=`Rewrite this script for natural voice-over narration. Style: ${st.label}. Mood: ${em.label}. ${langRule} ${tagRule} ${custom?'Extra instruction: '+custom:''} Keep every fact accurate. Short natural spoken sentences. Return ONLY the final script text.\n\n${t}`;
+  const t0=performance.now();
+  const timer=setInterval(()=>{if(meta)meta.textContent=`${((performance.now()-t0)/1000).toFixed(1)}s`},150);
+  btn.disabled=true;btn.textContent='✨ Script စီနေပါသည်...';
+  wrap?.classList.remove('hidden');if(lbl)lbl.textContent='Gemini ဖြင့် Script စီနေပါသည်...';if(bar)bar.style.width='40%';
+  try{
+    gvPrePolishText=t;
+    const[out]=await KH_run(state.geminiKeys,[async key=>(await gvCall(['gemini-3.5-flash-lite','gemini-3.8-flash','gemini-2.5-flash'],{contents:[{parts:[{text:promptText}]}]},key)).map(p=>p.text||'').join('').trim()]);
+    const sec=((performance.now()-t0)/1000).toFixed(1);
+    if(out){
+      box.value=out;updateGvCharCount();
+      document.getElementById('gvUndoPolishBtn')?.classList.remove('hidden');
+      if(bar)bar.style.width='100%';if(lbl)lbl.textContent=`✓ Script စီပြီးပါပြီ (${sec} စက္ကန့်)`;if(meta)meta.textContent=`${sec}s • 100%`;
+      showToast(`✓ Script စီပြီးပါပြီ (${sec} စက္ကန့်)`);
+    }else{showToast('Script ပြန်မရပါ')}
+  }catch(err){
+    if(bar)bar.style.width='0%';if(lbl)lbl.textContent='မအောင်မြင်ပါ: '+err.message;
+    showToast('မအောင်မြင်ပါ: '+err.message);
+  }finally{
+    clearInterval(timer);btn.disabled=false;btn.innerHTML=oldHtml;
+  }
+});
+
 document.getElementById('gvSendToStudioBtn').addEventListener('click', () => {
+        if (!gvOut) return showToast('အသံ အရင်ထုတ်ပါ');
+        const raw=(document.getElementById('gvWavFileName')?.value||'Khun Hla Recap').trim()||'Khun Hla Recap';
         state.studio.voiceId = state.gv.voiceId;
         state.studio.externalVoice.enabled = true;
-        state.studio.externalVoice.fileName = `khunhla_${state.gv.voiceId}.wav`;
+        state.studio.externalVoice.fileName = `${raw}.wav`;
+        if (gvOut.cues?.length) {
+          state.srtLines = gvOut.cues.map((c,i)=>({id:i+1,start:gvTime(c.a+state.gv.srtOffset),end:gvTime(Math.max(c.a+state.gv.srtOffset+0.05,c.b+state.gv.srtOffset)),text:c.text}));
+        }
         switchRoom(4);
         state.studio.bottomTab = 'media';
         renderStudioChrome();
@@ -2770,30 +3878,85 @@ document.getElementById('gvSendToStudioBtn').addEventListener('click', () => {
       // Room 2 Events
       document.getElementById('srtUploadBox').addEventListener('click', () => document.getElementById('srtFileInput').click());
       document.getElementById('srtFileInput').addEventListener('change', e => {
-        if (e.target.files[0]) document.getElementById('srtFileName').textContent = e.target.files[0].name;
+        const f = e.target.files[0];
+        if (f) {
+          document.getElementById('srtFileName').textContent = f.name;
+          const mb = (f.size / (1024 * 1024)).toFixed(f.size >= 10 * 1024 * 1024 ? 1 : 2);
+          const meta = document.getElementById('srtFileMeta');
+          if (meta) meta.textContent = `${mb} MB • ဖိုင်ရွေးပြီးပါပြီ (ပြန်ရွေးရန် နှိပ်ပါ)`;
+        }
       });
       const khWav=(d,rate)=>{const h=new DataView(new ArrayBuffer(44+d.length*2)),w=(o,t)=>[...t].forEach((c,i)=>h.setUint8(o+i,c.charCodeAt(0)));w(0,'RIFF');h.setUint32(4,36+d.length*2,true);w(8,'WAVEfmt ');h.setUint32(16,16,true);h.setUint16(20,1,true);h.setUint16(22,1,true);h.setUint32(24,rate,true);h.setUint32(28,rate*2,true);h.setUint16(32,2,true);h.setUint16(34,16,true);w(36,'data');h.setUint32(40,d.length*2,true);for(let i=0;i<d.length;i++)h.setInt16(44+i*2,Math.max(-1,Math.min(1,d[i]))*32767,true);return new Blob([h],{type:'audio/wav'})};
-const khT=t=>new Date(Math.round(t*1000)).toISOString().slice(11,23).replace('.',',');
+const khT=t=>{const ms=Math.max(0,Math.round((Number.isFinite(t)?t:0)*1000));const h=Math.floor(ms/3600000),m=Math.floor((ms%3600000)/60000),sec=Math.floor((ms%60000)/1000),rem=ms%1000;return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')},${String(rem).padStart(3,'0')}`};
 const khSrt=()=>state.srtLines.map((l,i)=>`${i+1}\n${l.start} --> ${l.end}\n${l.text}`).join('\n\n');
-document.getElementById('srtLangSelect').insertAdjacentHTML('afterend','<select id="srtTarget" class="w-full bg-main border border-subtle rounded-xl p-2 mt-2 text-xs"><option value="">ဘာသာမပြန် (မူရင်းအတိုင်း)</option><option>Burmese</option><option>English</option><option>Thai</option><option>Chinese</option><option>Japanese</option><option>Korean</option><option>Hindi</option><option>Vietnamese</option></select>');
-function khProg(p,label){document.getElementById('srtProgressWrap').classList.remove('hidden');document.getElementById('srtProgressBar').style.width=p+'%';document.getElementById('srtProgressPct').textContent=p+'%';document.getElementById('srtProgressLabel').textContent=label}
+document.getElementById('srtTargetSlot').innerHTML='<label for="srtTarget" class="text-[11px] text-slate-400 block mb-1">ဘာသာပြန်မည့် ဘာသာစကား</label><select id="srtTarget" class="w-full min-h-[42px] bg-main border border-subtle rounded-xl px-3 py-2 text-sm sm:text-xs text-slate-100 focus:outline-none focus:border-amber-500/60"><option value="">ဘာသာမပြန် (မူရင်းအတိုင်း)</option><option>Burmese</option><option>English</option><option>Thai</option><option>Chinese</option><option>Japanese</option><option>Korean</option><option>Hindi</option><option>Vietnamese</option></select>';
+function khProg(p,label){const pct=Math.max(0,Math.min(100,Math.round(Number.isFinite(p)?p:0)));document.getElementById('srtProgressWrap').classList.remove('hidden');document.getElementById('srtProgressBar').style.width=pct+'%';document.getElementById('srtProgressPct').textContent=pct+'%';document.getElementById('srtProgressLabel').textContent=label}
 /* Split long text at cue level so lines stay readable */
-function khCues(a,b,text,max){const words=Intl.Segmenter?[...new Intl.Segmenter(undefined,{granularity:'word'}).segment(text)].map(x=>x.segment):text.split(/(\s+)/);const out=[''];for(const w of words){if((out.at(-1)+w).length>max&&out.at(-1).trim())out.push('');out[out.length-1]+=w}const total=out.join('').length||1;let t=a;return out.filter(x=>x.trim()).map(x=>{const d=(b-a)*x.length/total,c={a:t,b:t+d,text:x.trim()};t+=d;return c})}
-document.getElementById('srtExtractBtn').addEventListener('click',async e=>{const btn=e.currentTarget,file=document.getElementById('srtFileInput').files[0];if(!file)return showToast('အသံ / Video ဖိုင် ရွေးပါ');btn.disabled=true;
-try{khProg(2,'အသံ ဖြည်နေသည်...');const dc=new OfflineAudioContext(1,1,16000);let buf;try{buf=await dc.decodeAudioData(await file.arrayBuffer())}catch{throw Error('ဒီဖိုင်ရဲ့ အသံကို ဖတ်မရပါ')}
-const oc=new OfflineAudioContext(1,Math.ceil(buf.duration*16000),16000),src=oc.createBufferSource();src.buffer=buf;src.connect(oc.destination);src.start();const pcm=(await oc.startRendering()).getChannelData(0),N=300*16000,n=Math.ceil(pcm.length/N),lang=document.getElementById('srtLangSelect').value;let done=0;khProg(5,`Groq နားထောင်နေသည် 0/${n}`);
-const res=await KH_run(state.groqKeys,Array.from({length:n},(_,i)=>async key=>{const f=new FormData();f.append('file',khWav(pcm.subarray(i*N,(i+1)*N),16000),'a.wav');f.append('model','whisper-large-v3-turbo');f.append('response_format','verbose_json');if(lang!=='auto')f.append('language',lang);const r=await fetch('https://api.groq.com/openai/v1/audio/transcriptions',{method:'POST',headers:{Authorization:'Bearer '+key},body:f});if(!r.ok)throw Object.assign(Error('Groq error '+r.status),{status:r.status});const j=await r.json();khProg(5+Math.round(++done/n*65),`Groq နားထောင်နေသည် ${done}/${n}`);return(j.segments||[]).map(q=>({a:i*300+q.start,b:i*300+q.end,text:q.text.trim()}))}));
-let cues=res.flat().filter(c=>c.text);if(!cues.length)throw Error('စကားသံ မတွေ့ပါ');
-const to=document.getElementById('srtTarget').value;
-if(to){const groups=[];for(let i=0;i<cues.length;i+=80)groups.push(cues.slice(i,i+80));let d=0;khProg(72,'Gemini ဘာသာပြန်နေသည်...');
-const tr=await KH_run(state.geminiKeys,groups.map(g=>async key=>{const parts=await gvCall(['gemini-3.5-flash-lite','gemini-3.8-flash'],{contents:[{parts:[{text:`Translate each item into natural ${to}. Return a JSON array of strings with exactly ${g.length} items, same order.\n${JSON.stringify(g.map(c=>c.text))}`}]}],generationConfig:{responseMimeType:'application/json'}},key);const out=JSON.parse(parts.map(p=>p.text||'').join(''));if(out.length!==g.length)throw Error('ဘာသာပြန် အရေအတွက် မကိုက်ပါ');khProg(72+Math.round(++d/groups.length*25),'Gemini ဘာသာပြန်နေသည်...');return out}));
-tr.flat().forEach((t,i)=>cues[i].text=String(t))}
-const max=+document.getElementById('srtMaxChars').value||36;
-state.srtLines=cues.flatMap(c=>khCues(c.a,c.b,c.text,max)).map((c,i)=>({id:i+1,start:khT(c.a),end:khT(c.b),text:c.text.replace(/"/g,'”').replace(/</g,'‹')}));
-renderRoom2();khProg(100,'ပြီးပါပြီ');showToast('✓ စာတန်း '+state.srtLines.length+' ကြောင်း')}catch(err){khProg(0,'မအောင်မြင်ပါ: '+err.message);showToast(err.message)}btn.disabled=false});
+function khCues(a,b,text,max){const safeA=Number.isFinite(a)?Math.max(0,a):0,safeB=Math.max(safeA+0.1,Number.isFinite(b)?b:safeA+0.1);const words=(typeof Intl!=='undefined'&&Intl.Segmenter)?[...new Intl.Segmenter(undefined,{granularity:'word'}).segment(text)].map(x=>x.segment):text.split(/(\s+)/);const out=[''];for(const w of words){if((out.at(-1)+w).length>max&&out.at(-1).trim())out.push('');out[out.length-1]+=w}const clean=out.map(x=>x.trim()).filter(Boolean);if(!clean.length)return [];const total=clean.reduce((acc,x)=>acc+x.length,0)||1;let t=safeA;return clean.map(x=>{const d=(safeB-safeA)*x.length/total,c={a:t,b:t+d,text:x};t+=d;return c})}
+const khParseJsonArray=raw=>{const cleaned=String(raw||'').trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'').trim();const parsed=JSON.parse(cleaned);if(!Array.isArray(parsed))throw Error('ဘာသာပြန် JSON ပုံစံ မမှန်ပါ');return parsed};
+document.getElementById('srtExtractBtn').addEventListener('click',async e=>{
+  const btn=e.currentTarget,file=document.getElementById('srtFileInput').files[0];
+  if(!file)return showToast('အသံ / Video ဖိုင် ရွေးပါ');
+  const oldHtml=btn.innerHTML;btn.disabled=true;btn.textContent='SRT ထုတ်နေပါတယ်...';
+  try{
+    khProg(2,'အသံ ဖြည်နေသည်...');
+    const OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+    if(!OAC)throw Error('ဒီ Browser မှာ Audio decode မထောက်ပံ့ပါ');
+    const dc=new OAC(1,1,16000);
+    let buf;
+    try{buf=await dc.decodeAudioData(await file.arrayBuffer())}catch{throw Error('ဒီဖိုင်ရဲ့ အသံကို ဖတ်မရပါ')}
+    if(!buf||!Number.isFinite(buf.duration)||buf.duration<=0)throw Error('အသံဒေတာ မတွေ့ပါ');
+    const targetLen=Math.max(1,Math.ceil(buf.duration*16000));
+    const oc=new OAC(1,targetLen,16000),src=oc.createBufferSource();
+    src.buffer=buf;src.connect(oc.destination);src.start();
+    const pcm=(await oc.startRendering()).getChannelData(0);
+    if(!pcm.length)throw Error('အသံဒေတာ မတွေ့ပါ');
+    const N=300*16000,n=Math.max(1,Math.ceil(pcm.length/N)),lang=document.getElementById('srtLangSelect').value;
+    let done=0;khProg(5,`Groq နားထောင်နေသည် 0/${n}`);
+    const res=await KH_run(state.groqKeys,Array.from({length:n},(_,i)=>async key=>{
+      const f=new FormData();
+      f.append('file',khWav(pcm.subarray(i*N,(i+1)*N),16000),'a.wav');
+      f.append('model','whisper-large-v3-turbo');
+      f.append('response_format','verbose_json');
+      if(lang!=='auto')f.append('language',lang);
+      const r=await fetch('https://api.groq.com/openai/v1/audio/transcriptions',{method:'POST',headers:{Authorization:'Bearer '+key},body:f});
+      if(!r.ok)throw Object.assign(Error('Groq error '+r.status),{status:r.status});
+      const j=await r.json();
+      khProg(5+Math.round(++done/n*65),`Groq နားထောင်နေသည် ${done}/${n}`);
+      return(j.segments||[]).map(q=>{const a=i*300+(Number(q.start)||0);const b=Math.max(a+0.1,i*300+(Number(q.end)||0));return{a,b,text:String(q.text||'').trim()}});
+    }));
+    let cues=res.flat().filter(c=>c.text);
+    if(!cues.length)throw Error('စကားသံ မတွေ့ပါ');
+    const to=document.getElementById('srtTarget').value;
+    if(to){
+      const groups=[];for(let i=0;i<cues.length;i+=80)groups.push(cues.slice(i,i+80));
+      let d=0;khProg(72,`Gemini ဘာသာပြန်နေသည် 0/${groups.length}`);
+      const tr=await KH_run(state.geminiKeys,groups.map(g=>async key=>{
+        const parts=await gvCall(['gemini-3.5-flash-lite','gemini-3.8-flash','gemini-2.5-flash'],{contents:[{parts:[{text:`Translate each item into natural ${to}. Return a JSON array of strings with exactly ${g.length} items, same order.\n${JSON.stringify(g.map(c=>c.text))}`}]}],generationConfig:{responseMimeType:'application/json'}},key);
+        const out=khParseJsonArray(parts.map(p=>p.text||'').join(''));
+        if(out.length!==g.length)throw Error('ဘာသာပြန် အရေအတွက် မကိုက်ပါ');
+        khProg(72+Math.round(++d/groups.length*25),`Gemini ဘာသာပြန်နေသည် ${d}/${groups.length}`);
+        return out;
+      }));
+      tr.flat().forEach((t,i)=>{if(cues[i])cues[i].text=String(t??'').trim()||cues[i].text});
+    }
+    const max=Number(document.getElementById('srtMaxChars').value)||36;
+    state.srtLines=cues.flatMap(c=>khCues(c.a,c.b,c.text,max)).map((c,i)=>({id:i+1,start:khT(c.a),end:khT(c.b),text:c.text}));
+    renderRoom2();khProg(100,'ပြီးပါပြီ');showToast('✓ စာတန်း '+state.srtLines.length+' ကြောင်း');
+  }catch(err){khProg(0,'မအောင်မြင်ပါ: '+err.message);showToast(err.message)}
+  btn.disabled=false;btn.innerHTML=oldHtml;lucide.createIcons();
+});
 document.getElementById('srtCopyBtn').addEventListener('click',()=>state.srtLines.length?copyText(khSrt(),'SRT Copy ကူးပြီးပါပြီ'):showToast('SRT မရှိသေးပါ'));
-document.getElementById('srtDownloadBtn').addEventListener('click',()=>{if(!state.srtLines.length)return showToast('SRT မရှိသေးပါ');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([khSrt()],{type:'text/plain'}));a.download='khunhla-'+Date.now()+'.srt';a.click()});
+document.getElementById('srtDownloadBtn').addEventListener('click',()=>{
+  if(!state.srtLines.length)return showToast('SRT မရှိသေးပါ');
+  const url=URL.createObjectURL(new Blob([khSrt()],{type:'text/plain;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download='khunhla-'+Date.now()+'.srt';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),4000);
+  showToast('✓ SRT ဒေါင်းလုဒ် စတင်ပါပြီ');
+});
 document.getElementById('srtPushStudioBtn').addEventListener('click', () => {
+        if (!state.srtLines.length) return showToast('SRT မရှိသေးပါ');
         switchRoom(4);
         state.studio.bottomTab = 'subtitle';
         renderStudioChrome();
@@ -2802,140 +3965,25 @@ document.getElementById('srtPushStudioBtn').addEventListener('click', () => {
       });
 
       // Room 3 Events
-      const tsOut=document.getElementById('tsOutputText');
-      let tsRaw='',tsFile=null,tsBusy=false;
-      const tsSetActiveText=(tab,txt)=>{
-        if(tab==='original')state.ts.originalText=txt;
-        else if(tab==='translated')state.ts.translatedText=txt;
-        else state.ts.recapText=txt;
-        state.ts.activeOutTab=tab;
-        renderRoom3();
-      };
-      const tsFmtDur=sec=>{const s=Math.max(0,Math.round(Number.isFinite(sec)?sec:0));const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),r=s%60;return h?`${h}:${String(m).padStart(2,'0')}:${String(r).padStart(2,'0')}`:`${m}:${String(r).padStart(2,'0')}`};
       document.getElementById('tsFileInput').addEventListener('change', e => {
-        const f = e.target.files[0];
-        tsRaw='';
-        tsFile=null;
-        state.ts.originalText='';
-        state.ts.translatedText='';
-        state.ts.recapText='';
-        renderRoom3();
-        if (f) {
-          document.getElementById('tsSourceFile').textContent = f.name;
-          const mb = (f.size / (1024 * 1024)).toFixed(f.size >= 10 * 1024 * 1024 ? 1 : 2);
-          const meta = document.getElementById('tsSourceMeta');
-          if (meta) meta.textContent = `${mb} MB • ဖိုင်ရွေးပြီးပါပြီ`;
-          tsSay('ဖိုင်ရွေးပြီးပါပြီ — Transcript သို့မဟုတ် Script ထုတ်နိုင်ပါပြီ');
-        }
+        if (e.target.files[0]) document.getElementById('tsSourceFile').textContent = e.target.files[0].name;
       });
       document.querySelectorAll('.ts-out-tab').forEach(b => b.addEventListener('click', () => {
         state.ts.activeOutTab = b.dataset.tsTab;
         renderRoom3();
       }));
-      tsOut.addEventListener('input', () => {
-        const tab = state.ts.activeOutTab || 'recap';
-        if (tab === 'original') state.ts.originalText = tsOut.value;
-        else if (tab === 'translated') state.ts.translatedText = tsOut.value;
-        else state.ts.recapText = tsOut.value;
-        const charsEl = document.getElementById('tsMetaChars');
-        if (charsEl) charsEl.textContent = `${tsOut.value.length} လုံး`;
+      document.getElementById('tsRunTranscriptBtn').addEventListener('click', () => {
+        state.ts.activeOutTab = 'translated';
+        renderRoom3();
+        showToast('Groq Transcript ထုတ်ပြီး မြန်မာဘာသာပြန်ပြီးပါပြီ');
       });
-      const tsSel=(id,label,opts)=>`<label class="block text-xs font-semibold text-slate-300 min-w-0">${label}<select id="${id}" class="w-full min-h-[42px] bg-main border border-subtle rounded-xl px-2.5 py-2 mt-1 text-sm sm:text-xs text-slate-100 focus:outline-none focus:border-amber-500/60">${opts.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></label>`;
-      document.getElementById('tsStylePills').insertAdjacentHTML('afterend','<div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">'+tsSel('tsLang','ထုတ်မည့် ဘာသာ',['Burmese','English','Thai','Chinese','Japanese','Korean','Hindi','Vietnamese'].map(x=>[x,x]))+tsSel('tsLen','Script အရှည်',[[10,'၁၀ မိနစ်'],[15,'၁၅ မိနစ်'],[5,'၅ မိနစ်'],[20,'၂၀ မိနစ်'],[0,'အပြည့်']])+tsSel('tsKind','စတိုင်',LEGACY_CONTENT_MODES.map((m,i)=>[i,typeof m==='string'?m:(m.emoji||'')+' '+(m.label||m.name||m.id)]))+'</div>');
-      const tsSay=t=>{const el=document.getElementById('tsMetaStatus');if(el)el.textContent=t};
-      async function tsListen(){
-        const file=document.getElementById('tsFileInput').files[0];
-        if(!file)throw Error('အသံ / Video ဖိုင် ရွေးပါ');
-        if(tsRaw&&file===tsFile)return tsRaw;
-        tsSay('အသံ ဖြည်နေသည်...');
-        const OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
-        if(!OAC)throw Error('ဒီ Browser မှာ Audio decode မထောက်ပံ့ပါ');
-        let buf;
-        try{buf=await new OAC(1,1,16000).decodeAudioData(await file.arrayBuffer())}catch{throw Error('ဒီဖိုင်ရဲ့ အသံကို ဖတ်မရပါ')}
-        if(!buf||!Number.isFinite(buf.duration)||buf.duration<=0)throw Error('အသံဒေတာ မတွေ့ပါ');
-        if(buf.duration>3700)throw Error('၁ နာရီထက် မပိုရပါ');
-        const meta=document.getElementById('tsSourceMeta');
-        if(meta){const mb=(file.size/(1024*1024)).toFixed(file.size>=10*1024*1024?1:2);meta.textContent=`${mb} MB • ကြာချိန် ${tsFmtDur(buf.duration)}`}
-        const targetLen=Math.max(1,Math.ceil(buf.duration*16000));
-        const oc=new OAC(1,targetLen,16000),src=oc.createBufferSource();
-        src.buffer=buf;src.connect(oc.destination);src.start();
-        const pcm=(await oc.startRendering()).getChannelData(0);
-        if(!pcm.length)throw Error('အသံဒေတာ မတွေ့ပါ');
-        const N=300*16000,n=Math.max(1,Math.ceil(pcm.length/N));
-        let done=0;tsSay(`Groq နားထောင်နေသည် 0/${n}`);
-        const res=await KH_run(state.groqKeys,Array.from({length:n},(_,i)=>async key=>{
-          const f=new FormData();
-          f.append('file',khWav(pcm.subarray(i*N,(i+1)*N),16000),'a.wav');
-          f.append('model','whisper-large-v3-turbo');
-          const r=await fetch('https://api.groq.com/openai/v1/audio/transcriptions',{method:'POST',headers:{Authorization:'Bearer '+key},body:f});
-          if(!r.ok)throw Object.assign(Error('Groq error '+r.status),{status:r.status});
-          const t=String((await r.json()).text||'').trim();
-          tsSay(`Groq နားထောင်နေသည် ${++done}/${n}`);
-          return t;
-        }));
-        const joined=res.filter(Boolean).join('\n\n').trim();
-        if(!joined)throw Error('စကားသံ မတွေ့ပါ');
-        tsFile=file;
-        tsRaw=joined;
-        state.ts.originalText=joined;
-        return tsRaw;
-      }
-      async function tsGemini(prompt){
-        const[t]=await KH_run(state.geminiKeys,[async key=>(await gvCall(['gemini-3.8-flash','gemini-3.5-flash-lite','gemini-2.5-flash'],{contents:[{parts:[{text:prompt}]}]},key)).map(p=>p.text||'').join('').trim()]);
-        return t;
-      }
-      const tsActionIds=['tsRunTranscriptBtn','tsTranslate','tsRunScriptBtn'];
-      async function tsTask(fn){
-        if(tsBusy)return;
-        tsBusy=true;
-        tsActionIds.forEach(id=>{const b=document.getElementById(id);if(b){b.disabled=true;b.classList.add('opacity-60')}});
-        try{await fn()}catch(e){tsSay('မအောင်မြင်ပါ: '+e.message);showToast(e.message)}
-        tsActionIds.forEach(id=>{const b=document.getElementById(id);if(b){b.disabled=false;b.classList.remove('opacity-60')}});
-        tsBusy=false;
-      }
-      const tsVal=id=>document.getElementById(id).value;
-      document.getElementById('tsRunTranscriptBtn').addEventListener('click',()=>tsTask(async()=>{
-        const raw=await tsListen();
-        tsSetActiveText('original',raw);
-        tsSay('✓ မူရင်း Transcript ရပါပြီ');
-        showToast('✓ Transcript ရပါပြီ');
-      }));
-      document.getElementById('tsRunScriptBtn').addEventListener('click',()=>tsTask(async()=>{
-        const raw=await tsListen(),len=Number(tsVal('tsLen'))||0,m=LEGACY_CONTENT_MODES[Number(tsVal('tsKind'))]||LEGACY_CONTENT_MODES[0],extra=document.getElementById('tsCustomPrompt').value.trim();
-        tsSay('Gemini က Script ရေးနေသည်...');
-        const script=await tsGemini(`Write a recap narration script in natural ${tsVal('tsLang')} from the transcript below. Style: ${typeof m==='string'?m:(m.prompt||m.label||m.name||'')}. ${len?`Target spoken length about ${len} minutes; if the source is shorter, do not pad or invent.`:'Cover everything.'} Use only facts from the transcript. ${extra} Return only the script.\n\nTRANSCRIPT:\n${raw}`);
-        if(!script)throw Error('Script ပြန်မရပါ');
-        tsSetActiveText('recap',script);
-        tsSay('✓ Recap Script ရပါပြီ');
-        showToast('✓ Recap Script ရပါပြီ');
-      }));
-      document.getElementById('tsTranslate').addEventListener('click',()=>tsTask(async()=>{
-        const raw=await tsListen(),parts=raw.match(/[\s\S]{1,6000}(\s|$)|[\s\S]{1,6000}/g)||[];
-        if(!parts.length)throw Error('ဘာသာပြန်ရန် စာသား မတွေ့ပါ');
-        let d=0;tsSay(`Gemini ဘာသာပြန်နေသည် 0/${parts.length}`);
-        const out=await KH_run(state.geminiKeys,parts.map(p=>async key=>{
-          const r=await gvCall(['gemini-3.5-flash-lite','gemini-3.8-flash','gemini-2.5-flash'],{contents:[{parts:[{text:`Translate fully into natural ${tsVal('tsLang')}. Do not summarise. Return only the translation.\n\n${p}`}]}]},key);
-          tsSay(`ဘာသာပြန်နေသည် ${++d}/${parts.length}`);
-          return r.map(x=>x.text||'').join('').trim();
-        }));
-        const translated=out.filter(Boolean).join('\n\n').trim();
-        if(!translated)throw Error('ဘာသာပြန် ပြန်မရပါ');
-        tsSetActiveText('translated',translated);
-        tsSay('✓ ဘာသာပြန်ပြီးပါပြီ');
-        showToast('✓ ဘာသာပြန်ပြီးပါပြီ');
-      }));
-      document.getElementById('tsSave').addEventListener('click',()=>{
-        if(!tsOut.value.trim())return showToast('စာ မရှိသေးပါ');
-        const url=URL.createObjectURL(new Blob([tsOut.value],{type:'text/plain;charset=utf-8'}));
-        const a=document.createElement('a');a.href=url;a.download=`khunhla-${state.ts.activeOutTab||'script'}-${Date.now()}.txt`;
-        document.body.appendChild(a);a.click();a.remove();
-        setTimeout(()=>URL.revokeObjectURL(url),4000);
-        showToast('✓ .TXT ဒေါင်းလုဒ် စတင်ပါပြီ');
+      document.getElementById('tsRunScriptBtn').addEventListener('click', () => {
+        state.ts.activeOutTab = 'recap';
+        renderRoom3();
+        showToast(`${state.ts.target === '10m' ? '၁၀ မိနစ်စာ' : '၁၅ မိနစ်စာ'} Recap Script ရေးပြီးပါပြီ`);
       });
-      document.getElementById('tsCopyOutBtn').addEventListener('click', () => tsOut.value.trim() ? copyText(tsOut.value, 'Script Copy ကူးပြီးပါပြီ') : showToast('စာ မရှိသေးပါ'));
+      document.getElementById('tsCopyOutBtn').addEventListener('click', () => copyText(document.getElementById('tsOutputText').value, 'Script Copy ကူးပြီးပါပြီ'));
       document.getElementById('tsSendStudioBtn').addEventListener('click', () => {
-        if (!tsOut.value.trim()) return showToast('စာ မရှိသေးပါ');
-        state.ts.recapText = tsOut.value;
         switchRoom(4);
         state.studio.bottomTab = 'script';
         renderStudioChrome();
@@ -3047,9 +4095,5 @@ renderRoom6();
 
     window.addEventListener('DOMContentLoaded', initApp);
   </script>
-
-<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js')</script>
-<script src="kh-recap.js"></script>
-<script src="kh-render.js"></script>
 </body>
 </html>
